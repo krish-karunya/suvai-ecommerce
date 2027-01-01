@@ -1,10 +1,10 @@
+import { Suspense, type ReactNode } from "react";
+
 import { getShopInfo } from "@/server/shop/shop-info";
 import { MAIN_CONTENT_ID } from "@/ui/components/skip-link";
 import { cn } from "@/ui/lib/cn";
 import { MobileHomeHeader, MobilePageHeader } from "@/ui/shop/mobile-header";
-import { ShopStatusBanner } from "@/ui/shop/shop-status-banner";
-
-import type { ReactNode } from "react";
+import { ShopStatusBanner, ShopStatusBannerPlaceholder } from "@/ui/shop/shop-status-banner";
 
 interface ShopPageProps {
   /** Title in the phone header. Leave out on the home page, which shows the wordmark. */
@@ -17,8 +17,7 @@ interface ShopPageProps {
 }
 
 /** A customer page: the phone header, the shop status and the page content. */
-export async function ShopPage({ title, backHref, action, className, children }: ShopPageProps) {
-  const { status } = await getShopInfo();
+export function ShopPage({ title, backHref, action, className, children }: ShopPageProps) {
   return (
     <>
       {title === undefined ? (
@@ -26,7 +25,9 @@ export async function ShopPage({ title, backHref, action, className, children }:
       ) : (
         <MobilePageHeader title={title} backHref={backHref} action={action} />
       )}
-      <ShopStatusBanner status={status} />
+      <Suspense fallback={<ShopStatusBannerPlaceholder />}>
+        <StatusBanner />
+      </Suspense>
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
@@ -36,4 +37,8 @@ export async function ShopPage({ title, backHref, action, className, children }:
       </main>
     </>
   );
+}
+
+async function StatusBanner() {
+  return <ShopStatusBanner shop={await getShopInfo()} />;
 }

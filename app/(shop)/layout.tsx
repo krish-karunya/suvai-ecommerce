@@ -8,26 +8,42 @@ import { Footer } from "@/ui/shop/footer";
 import { MobileDock } from "@/ui/shop/mobile-dock";
 import { FooterSlot, ShellSlot } from "@/ui/shop/shell-slot";
 
-/** Frame of every customer page. Each page adds its own phone header through ShopPage. */
+/**
+ * Frame of every customer page. Each page adds its own phone header through ShopPage. The
+ * shop's details are read per visit (FR-023 AC-1), inside <Suspense>, so the rest of each
+ * page stays pre-built (ADR-008).
+ */
 export default async function ShopLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const [shop, categories] = await Promise.all([getShopInfo(), getTopCategories()]);
+  const categories = await getTopCategories();
 
   return (
     <div className="flex min-h-dvh flex-col lg:text-body-lg">
       <SkipLink />
       <ShellSlot part="desktopHeader">
-        <DesktopHeader shop={shop} />
+        <Suspense fallback={<DesktopHeader shop={null} />}>
+          <ShopHeader />
+        </Suspense>
       </ShellSlot>
       <ShellSlot part="categoryBar">
         <CategoryBar categories={categories} />
       </ShellSlot>
       {children}
       <FooterSlot>
-        <Footer shop={shop} categories={categories} />
+        <Suspense>
+          <ShopFooter categories={categories} />
+        </Suspense>
       </FooterSlot>
       <Suspense>
         <MobileDock />
       </Suspense>
     </div>
   );
+}
+
+async function ShopHeader() {
+  return <DesktopHeader shop={await getShopInfo()} />;
+}
+
+async function ShopFooter({ categories }: { categories: Awaited<ReturnType<typeof getTopCategories>> }) {
+  return <Footer shop={await getShopInfo()} categories={categories} />;
 }

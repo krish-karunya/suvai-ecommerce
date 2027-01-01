@@ -65,7 +65,8 @@ const schema = new Schema(
     minOrderPaise: { ...paise(), required: true, default: 0 },
     maxPacksPerVariant: { ...int(1), required: true, default: 10 },
     firstOrderCapPaise: { ...paise(), required: true, default: 1_00_000 },
-    maxOrdersPerMobilePerDay: { ...int(1), required: true, default: 3 },
+    /** 0 means no daily limit (FR-026). */
+    maxOrdersPerMobilePerDay: { ...int(0), required: true, default: 3 },
 
     // Delivery
     chargeMode: { type: String, enum: CHARGE_MODES, required: true, default: "FIXED" },
@@ -78,6 +79,8 @@ const schema = new Schema(
     privacy: { type: String, default: "" },
     cancellation: { type: String, default: "" },
     deliveryInfoIntro: { type: String, default: "" },
+    /** When each policy page was last saved; absent while it shows the starter draft (DEC-71). */
+    policyUpdatedAt: new Schema({ terms: Date, privacy: Date, cancellation: Date }, EMBEDDED),
     /** Goes up by one whenever the Terms or the Privacy Policy change (FR-012). */
     policyVersion: { ...int(1), required: true, default: 1 },
 

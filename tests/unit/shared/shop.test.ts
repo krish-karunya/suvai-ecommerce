@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { getShopInfo, getTopCategories } from "@/server/shop/shop-info";
 import { formatMobile, telHref, whatsappHref } from "@/shared/contact";
 import { formatLongDate } from "@/shared/dates";
 import { splitStatusMessage } from "@/shared/shop";
@@ -39,14 +38,5 @@ describe("contact links (FR-019)", () => {
 describe("formatLongDate (NFR-011)", () => {
   it("uses the date in India, not in UTC", () => {
     expect(formatLongDate(new Date("2026-12-31T20:00:00Z"))).toBe("Friday, 1 January 2027");
-  });
-});
-
-describe("sample shop data", () => {
-  it("has hours for all seven days and no invented contact details (DD-10)", async () => {
-    const shop = await getShopInfo();
-    expect(shop.hours.map(({ day }) => day)).toEqual([0, 1, 2, 3, 4, 5, 6]);
-    expect(shop.profile).toMatchObject({ phone: null, whatsapp: null, address: null });
-    expect(await getTopCategories()).toHaveLength(6);
   });
 });

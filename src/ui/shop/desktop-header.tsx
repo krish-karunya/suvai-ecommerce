@@ -3,32 +3,27 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { telHref, whatsappHref } from "@/shared/contact";
-import type { ShopInfo, ShopState } from "@/shared/shop";
-import { Dot } from "@/ui/components/chip";
+import type { ShopInfo } from "@/shared/shop";
 import { SearchBar } from "@/ui/components/search-bar";
 import { Wordmark } from "@/ui/components/wordmark";
 
 import { AccountMenu } from "./account-menu";
 import { ContactLink } from "./contact-link";
 import { HeaderCartLink } from "./header-cart-link";
+import { ShopStatusText } from "./shop-status-text";
 
-const DOT: Record<ShopState, string> = {
-  OPEN: "bg-turmeric-500",
-  CLOSED: "bg-line-300",
-  PAUSED: "bg-tomato-500",
-};
-
-/** Green status strip plus the white header row, from 1024 px (design system: DesktopHeader). */
-export function DesktopHeader({ shop }: { shop: ShopInfo }) {
-  const { phone, whatsapp } = shop.profile;
+/**
+ * Green status strip plus the white header row, from 1024 px (design system: DesktopHeader).
+ * Without `shop` (while it loads) the strip has no status and the contact links wait.
+ */
+export function DesktopHeader({ shop }: { shop: ShopInfo | null }) {
+  const phone = shop?.profile.phone ?? null;
+  const whatsapp = shop?.profile.whatsapp ?? null;
   return (
     <>
       <div className="hidden bg-brand-700 text-caption font-semibold text-white on-dark lg:block">
         <div className="page-width flex min-h-9 items-center gap-6">
-          <p role="status" className="mr-auto flex items-center gap-1.5">
-            <Dot className={DOT[shop.status.state]} />
-            {shop.status.message}
-          </p>
+          {shop ? <ShopStatusText shop={shop} /> : <span className="mr-auto" />}
           <span className="flex items-center gap-1.5">
             <Phone className="size-3.5" aria-hidden />
             <span>

@@ -42,6 +42,16 @@ export function formatRecent(date: Date, now: Date): string {
   return `${name}, ${formatClock(date)}`;
 }
 
+/** Today's calendar date in India, "2027-01-15": holidays are kept in this form. */
+export function indiaDate(date: Date): string {
+  return calendarDay.format(date);
+}
+
+/** "31 Oct 2026" */
+export function formatShortDate(date: Date): string {
+  return shortDate.format(date);
+}
+
 /** The time of day in India: "6:30 PM", "9 AM". */
 export function formatClock(date: Date): string {
   return formatTime(clock.format(date));

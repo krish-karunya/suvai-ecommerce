@@ -13,3 +13,9 @@ export const ORDER_NUMBER_PATTERN = /^\d{6}-\d{4}$/;
 export const TRACKING_TOKEN_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 export const UUID_V4_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export const SHA256_HEX_PATTERN = /^[0-9a-f]{64}$/;
+/** The shop's phone: a mobile, or a landline with its STD code, stored as +91 and ten digits (DEC-72). */
+export const SHOP_PHONE_PATTERN = /^\+91[1-9]\d{9}$/;
+/** FSSAI registration or licence numbers have 14 digits. */
+export const FSSAI_PATTERN = /^\d{14}$/;
+/** GSTIN: state code, PAN, entity number, "Z", check character. */
+export const GSTIN_PATTERN = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;

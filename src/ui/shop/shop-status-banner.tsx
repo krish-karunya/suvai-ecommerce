@@ -1,8 +1,12 @@
+"use client";
+
 import { Clock, TriangleAlert } from "lucide-react";
 
-import { splitStatusMessage, type ShopState, type ShopStatus } from "@/shared/shop";
+import { splitStatusMessage, type ShopInfo, type ShopState } from "@/shared/shop";
 import { Dot } from "@/ui/components/chip";
 import { cn } from "@/ui/lib/cn";
+
+import { useLiveStatus } from "./use-live-status";
 
 const BANNER: Record<ShopState, string> = {
   OPEN: "bg-brand-100 text-brand-700",
@@ -14,7 +18,8 @@ const BANNER: Record<ShopState, string> = {
  * The shop's state under the phone header (FR-001, FR-024, BR-027).
  * On desktop the same message sits in the green strip (ShopStatusText).
  */
-export function ShopStatusBanner({ status }: { status: ShopStatus }) {
+export function ShopStatusBanner({ shop }: { shop: Pick<ShopInfo, "opening" | "status"> }) {
+  const status = useLiveStatus(shop.opening, shop.status);
   const { headline, detail } = splitStatusMessage(status.message);
   return (
     <div
@@ -31,6 +36,11 @@ export function ShopStatusBanner({ status }: { status: ShopStatus }) {
       </p>
     </div>
   );
+}
+
+/** Keeps the banner's height while the shop's state loads. */
+export function ShopStatusBannerPlaceholder() {
+  return <div aria-hidden className="min-h-9 bg-neutral-100 lg:hidden" />;
 }
 
 function StatusIcon({ state }: { state: ShopState }) {

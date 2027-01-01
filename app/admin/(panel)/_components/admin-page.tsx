@@ -14,20 +14,17 @@ import { getAdminCounts } from "./admin-counts";
  * An admin page: the top bar with its title, then the content. The content is rendered
  * only for a signed-in admin, so nothing in it can reach anyone else.
  */
-export async function AdminPage({ title, children }: { title: string; children: ReactNode }) {
-  const [shop, counts] = await Promise.all([getShopInfo(), getAdminCounts()]);
+export function AdminPage({ title, children }: { title: string; children: ReactNode }) {
+  const subtitle = (
+    <Suspense fallback={<>&nbsp;</>}>
+      <Today />
+    </Suspense>
+  );
   return (
     <>
-      <AdminTopBar
-        title={title}
-        subtitle={
-          <Suspense fallback={<>&nbsp;</>}>
-            <Today />
-          </Suspense>
-        }
-        shopState={shop.status.state}
-        newOrders={counts.newOrders}
-      />
+      <Suspense fallback={<AdminTopBar title={title} subtitle={subtitle} shopState={null} newOrders={0} />}>
+        <TopBar title={title} subtitle={subtitle} />
+      </Suspense>
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}
@@ -38,6 +35,19 @@ export async function AdminPage({ title, children }: { title: string; children: 
         </Suspense>
       </main>
     </>
+  );
+}
+
+/** The shop's state comes from the saved settings, read per visit (FR-024). */
+async function TopBar({ title, subtitle }: { title: string; subtitle: ReactNode }) {
+  const [shop, counts] = await Promise.all([getShopInfo(), getAdminCounts()]);
+  return (
+    <AdminTopBar
+      title={title}
+      subtitle={subtitle}
+      shopState={shop.status.state}
+      newOrders={counts.newOrders}
+    />
   );
 }
 

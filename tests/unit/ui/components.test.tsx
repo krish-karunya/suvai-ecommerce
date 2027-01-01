@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import { CountBadge } from "@/ui/components/count-badge";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
+import { Markdown } from "@/ui/components/markdown";
 import { PlaceholderImage } from "@/ui/components/placeholder-image";
 import { CartBar } from "@/ui/shop/cart-bar";
 import { ShopStatusBanner } from "@/ui/shop/shop-status-banner";
@@ -36,7 +37,8 @@ describe("ShopStatusBanner (FR-001, FR-024)", () => {
     ["CLOSED", "Closed now · Orders placed now will be delivered from tomorrow, 8 AM", "bg-neutral-100"],
     ["PAUSED", "Not taking orders · Closed for Pongal till 16 Jan", "bg-tomato-100"],
   ] as const)("shows the %s message in its own colour", (state, message, colour) => {
-    const html = renderToStaticMarkup(<ShopStatusBanner status={{ state, message }} />);
+    const opening = { hours: [], holidays: [], sameDayCutoff: "18:00", paused: false, pauseMessage: null };
+    const html = renderToStaticMarkup(<ShopStatusBanner shop={{ opening, status: { state, message } }} />);
     expect(html.replace(/<[^>]+>/g, "")).toBe(message);
     expect(html).toContain(colour);
   });
@@ -79,5 +81,39 @@ describe("PlaceholderImage (DEC-34)", () => {
     expect(html).toContain("Toor Dal");
     expect(html).toMatch(/bg-pastel-/);
     expect(renderToStaticMarkup(<PlaceholderImage name="Toor Dal" />)).toBe(html);
+  });
+});
+
+describe("Markdown (FR-020)", () => {
+  it("shows headings, lists, tables and links from the Settings text", () => {
+    const html = renderToStaticMarkup(
+      <Markdown>
+        {
+          "## Areas\n\n- Same day\n\n| Area | Charge |\n|---|---|\n| Gandhi Nagar | ₹25 |\n\n[Call](tel:+914173222333)"
+        }
+      </Markdown>,
+    );
+    expect(html).toContain("<h2");
+    expect(html).toContain("<li>Same day</li>");
+    expect(html).toContain("<td");
+    expect(html).toContain('href="tel:+914173222333"');
+    expect(html).not.toContain('target="_blank"');
+  });
+
+  it("never turns the text into HTML or pictures", () => {
+    const html = renderToStaticMarkup(
+      <Markdown>
+        {'<script>alert(1)</script>\n\n<b onclick="x">bold</b>\n\n![logo](https://example.com/a.png)'}
+      </Markdown>,
+    );
+    expect(html).not.toContain("<script");
+    expect(html).not.toContain("onclick");
+    expect(html).not.toContain("<img");
+  });
+
+  it("opens other sites in a new tab", () => {
+    expect(renderToStaticMarkup(<Markdown>{"[FSSAI](https://foscos.fssai.gov.in)"}</Markdown>)).toContain(
+      'rel="noopener noreferrer"',
+    );
   });
 });

@@ -3,6 +3,8 @@ import { expect, test, type Page } from "@playwright/test";
 import { signInAs } from "./sign-in";
 
 const LAPTOP = { width: 1440, height: 900 };
+/** Friday 1 Jan 2027, 10:00 in Arni: the shop's starting hours say it is open. */
+const OPEN_TIME = new Date("2027-01-01T04:30:00Z");
 
 /** No page may scroll sideways (NFR-001). */
 async function expectNoSidewaysScroll(page: Page) {
@@ -14,6 +16,8 @@ async function expectNoSidewaysScroll(page: Page) {
 
 test.describe("shop frame on a 360 px phone (C01)", () => {
   test("shows the wordmark, shop status, search, footer and bottom navigation", async ({ page }) => {
+    // The browser works out the state from the saved hours (DEC-74).
+    await page.clock.setFixedTime(OPEN_TIME);
     const response = await page.goto("/");
 
     expect(response?.status()).toBe(200);
@@ -69,6 +73,7 @@ test.describe("shop frame on a laptop (C01)", () => {
   test.use({ viewport: LAPTOP });
 
   test("replaces the phone navigation with the header and category bar", async ({ page }) => {
+    await page.clock.setFixedTime(OPEN_TIME);
     await page.goto("/");
 
     await expect(page.getByRole("navigation", { name: "Main" })).toBeHidden();

@@ -19,13 +19,14 @@ interface AdminTopBarProps {
   title: string;
   /** Second line on laptops, normally today's date. */
   subtitle: ReactNode;
-  shopState: ShopState;
+  /** Null while it loads. */
+  shopState: ShopState | null;
   newOrders: number;
 }
 
 /** White bar on top of every admin page: title, shop status and the new-order bell (DD-17). */
 export function AdminTopBar({ title, subtitle, shopState, newOrders }: AdminTopBarProps) {
-  const chip = SHOP_CHIP[shopState];
+  const chip = shopState === null ? null : SHOP_CHIP[shopState];
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2.5 border-b border-line-200 bg-surface px-4 lg:gap-4 lg:px-8">
       <div className="min-w-0">
@@ -36,11 +37,11 @@ export function AdminTopBar({ title, subtitle, shopState, newOrders }: AdminTopB
         href={ADMIN_HOURS}
         className={cn(
           "relative flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-bold after:absolute after:inset-x-0 after:-inset-y-1.5 lg:ml-auto lg:h-9 lg:gap-2 lg:px-3.5 lg:text-label lg:font-bold",
-          chip.classes,
+          chip?.classes ?? "bg-neutral-100 text-ink-600",
         )}
       >
         <Dot />
-        {chip.text}
+        {chip?.text ?? "Shop status"}
         <span className="sr-only">, change in Settings</span>
       </Link>
       <Link

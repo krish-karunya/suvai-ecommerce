@@ -1,25 +1,20 @@
+import { connection } from "next/server";
+import { cache } from "react";
+
+import { readSettings, toShopInfo } from "@/server/services/shop-settings";
 import type { CategoryLink, ShopInfo } from "@/shared/shop";
 
 /**
- * Sample shop data for the page frames, taken from the approved screens.
- * TASK-011 replaces it with the saved settings (API-001) and TASK-012 with the saved
- * categories (API-004). Contact details stay empty until the owner gives them (DD-10).
+ * The shop as every page frame shows it, from the saved settings (FR-023, FR-024). Read per
+ * request, once however many parts of the page ask, so a change shows on the next page
+ * load (FR-023 AC-1). Callers sit inside <Suspense>, so the rest of a page stays pre-built.
  */
-const SAMPLE_SHOP: ShopInfo = {
-  profile: { displayName: "SUVAI", address: null, phone: null, whatsapp: null },
-  compliance: { fssaiNumber: null, grievanceOfficer: { designation: "Owner" } },
-  status: { state: "OPEN", message: "Open now · Delivering today till 9 PM" },
-  hours: [
-    { day: 0, closed: true },
-    { day: 1, open: "08:00", close: "21:00" },
-    { day: 2, open: "08:00", close: "21:00" },
-    { day: 3, open: "08:00", close: "21:00" },
-    { day: 4, open: "08:00", close: "21:00" },
-    { day: 5, open: "08:00", close: "21:00" },
-    { day: 6, open: "08:00", close: "21:00" },
-  ],
-};
+export const getShopInfo = cache(async (): Promise<ShopInfo> => {
+  await connection();
+  return toShopInfo(await readSettings(), new Date());
+});
 
+/** Sample categories for the navigation until TASK-012 saves real ones (API-004). */
 const SAMPLE_CATEGORIES: CategoryLink[] = [
   { name: "Vegetables", slug: "vegetables" },
   { name: "Dals & Pulses", slug: "dals-pulses" },
@@ -28,10 +23,6 @@ const SAMPLE_CATEGORIES: CategoryLink[] = [
   { name: "Oils & Ghee", slug: "oils-ghee" },
   { name: "Dairy", slug: "dairy" },
 ];
-
-export function getShopInfo(): Promise<ShopInfo> {
-  return Promise.resolve(SAMPLE_SHOP);
-}
 
 export function getTopCategories(): Promise<CategoryLink[]> {
   return Promise.resolve(SAMPLE_CATEGORIES);

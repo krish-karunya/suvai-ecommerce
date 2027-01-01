@@ -24,7 +24,7 @@ export function Footer({ shop, categories }: FooterProps) {
     address: shop.profile.address ?? "[SHOP ADDRESS], Arni",
     hours: formatWeeklyHours(shop.hours),
     fssai: `FSSAI licence no. ${shop.compliance.fssaiNumber ?? "[NUMBER]"}`,
-    grievance: `Grievance officer: ${shop.compliance.grievanceOfficer.designation}`,
+    grievance: `Grievance officer: ${shop.compliance.grievanceOfficer.designation ?? "Owner"}`,
   };
   const call = shop.profile.phone && telHref(shop.profile.phone);
   const whatsapp = shop.profile.whatsapp && whatsappHref(shop.profile.whatsapp);
