@@ -34,7 +34,8 @@ test.describe("A09 Categories (FR-027)", () => {
     await expect(rows(page).first()).toContainText("1 product");
 
     await page.getByRole("button", { name: "Delete Vegetables" }).click();
-    await expect(page.getByRole("alert")).toContainText(
+    // Next.js keeps its own page announcer with the same role.
+    await expect(page.getByRole("alert").filter({ hasText: "Can't delete" })).toContainText(
       "Can't delete Vegetables — move or deactivate its 1 product first.",
     );
     await expect(page.getByRole("dialog")).toBeHidden();
