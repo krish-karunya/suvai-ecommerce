@@ -9,6 +9,7 @@ import {
   useSensor,
   useSensors,
   type DragEndEvent,
+  type UniqueIdentifier,
 } from "@dnd-kit/core";
 import {
   arrayMove,
@@ -420,6 +421,12 @@ interface CategoryListProps {
 }
 
 function CategoryList({ categories, onReorder, ...rowProps }: CategoryListProps) {
+  // Screen readers hear names and places, never the IDs the list keeps.
+  const nameOf = (id: UniqueIdentifier) =>
+    categories.find((category) => category.id === id)?.name ?? "The category";
+  const positionOf = (id: UniqueIdentifier) =>
+    `position ${String(categories.findIndex((category) => category.id === id) + 1)} of ${String(categories.length)}`;
+  const describe = (id: UniqueIdentifier) => `${nameOf(id)}, ${positionOf(id)}`;
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
     // On phones a short press starts the drag, so the page still scrolls.
@@ -435,6 +442,21 @@ function CategoryList({ categories, onReorder, ...rowProps }: CategoryListProps)
         screenReaderInstructions: {
           draggable:
             "To move a category, press space or enter on its handle, use the arrow keys, then press space or enter again. Escape cancels.",
+        },
+        announcements: {
+          onDragStart: ({ active }) => `Picked up ${describe(active.id)}`,
+          // Over its own place says nothing new, and would cut "Picked up" short.
+          onDragOver: ({ active, over }) => {
+            if (over?.id === active.id) {
+              return undefined;
+            }
+            return over
+              ? `${nameOf(active.id)} moved to ${positionOf(over.id)}`
+              : `${nameOf(active.id)} is outside the list`;
+          },
+          onDragEnd: ({ active, over }) =>
+            over ? `${nameOf(active.id)} dropped at ${positionOf(over.id)}` : `${nameOf(active.id)} put back`,
+          onDragCancel: ({ active }) => `Moving ${nameOf(active.id)} cancelled`,
         },
       }}
     >

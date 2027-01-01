@@ -19,6 +19,18 @@ const rows = (page: Page) =>
     .getByRole("listitem")
     .filter({ has: page.getByRole("switch") });
 
+/** Moves a category one place with the keyboard, waiting for each step to be announced. */
+async function move(page: Page, name: string, key: "ArrowUp" | "ArrowDown", to: string) {
+  const announcer = page.getByRole("status").filter({ hasText: name });
+  await page.getByRole("button", { name: `Move ${name}` }).focus();
+  await page.keyboard.press("Space");
+  await expect(announcer).toContainText(`Picked up ${name}`);
+  await page.keyboard.press(key);
+  await expect(announcer).toContainText(`${name} moved to ${to}`);
+  await page.keyboard.press("Space");
+  await expect(flash(page)).toContainText("New order saved");
+}
+
 test.describe("A09 Categories (FR-027)", () => {
   test.use({ viewport: LAPTOP });
 
@@ -79,22 +91,12 @@ test.describe("A09 Categories (FR-027)", () => {
     await page.goto("/admin/categories?type=dish");
     await expect(rows(page)).toHaveText([/South Indian/, /Tamil Nadu/, /Kerala/]);
 
-    const handle = page.getByRole("button", { name: "Move Kerala" });
-    await handle.focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowUp");
-    await page.keyboard.press("Space");
-    await expect(flash(page)).toContainText("New order saved");
-
+    await move(page, "Kerala", "ArrowUp", "position 2 of 3");
     await page.reload();
     await expect(rows(page)).toHaveText([/South Indian/, /Kerala/, /Tamil Nadu/]);
 
     // Put it back for the next run.
-    await page.getByRole("button", { name: "Move Kerala" }).focus();
-    await page.keyboard.press("Space");
-    await page.keyboard.press("ArrowDown");
-    await page.keyboard.press("Space");
-    await expect(flash(page)).toContainText("New order saved");
+    await move(page, "Kerala", "ArrowDown", "position 3 of 3");
     await page.reload();
     await expect(rows(page)).toHaveText([/South Indian/, /Tamil Nadu/, /Kerala/]);
   });
