@@ -17,8 +17,7 @@ interface ShopNavItem {
 
 export const CART_HREF = "/cart";
 
-/** Where a temporary password is replaced (FR-050). The page comes with the account (TASK-010). */
-export const CHANGE_PASSWORD_HREF = "/account/password";
+export { CHANGE_PASSWORD_PATH as CHANGE_PASSWORD_HREF } from "@/shared/paths";
 
 /** Log-in page that comes back to `page` afterwards (FR-048). */
 export function loginHref(page: string): string {

@@ -17,6 +17,7 @@ import { PasswordInput } from "@/ui/components/password-input";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
 
+import { GoogleButton, OrDivider } from "./google-button";
 import { signInHref } from "./shop-nav";
 import { useReturnTo } from "./use-return-to";
 
@@ -134,6 +135,8 @@ export function SignUpForm() {
           {busy ? "Creating your account…" : "Create account"}
         </Button>
       </form>
+      <OrDivider />
+      <GoogleButton returnTo={returnTo} />
       <p className="text-center">
         Already have an account?{" "}
         <Link

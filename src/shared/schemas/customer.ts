@@ -83,3 +83,16 @@ export const meSchema = z.discriminatedUnion("signedIn", [
 ]);
 export type Me = z.infer<typeof meSchema>;
 export type SignedInCustomer = Extract<Me, { signedIn: true }>["customer"];
+
+/**
+ * The first Google sign-in: name and mobile, and the password of an existing account
+ * when Google is to be linked to it (FR-047, API-019).
+ */
+export const googleCompleteSchema = z.strictObject({
+  name: nameSchema,
+  mobile: mobileSchema,
+  acceptTerms: z.boolean("Please accept to continue").refine(Boolean, "Please accept to continue"),
+  password: z.string().min(1, "Enter the password of this account").max(200).nullable(),
+});
+export type GoogleComplete = z.infer<typeof googleCompleteSchema>;
+export type GoogleCompleteInput = z.input<typeof googleCompleteSchema>;

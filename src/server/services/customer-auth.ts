@@ -19,17 +19,19 @@ import { currentPolicyVersion } from "./policy";
 
 import type { Types } from "mongoose";
 
-interface Caller {
+export interface Caller {
   requestId: string;
   deviceLabel: string;
 }
 
-interface SignedIn {
+export interface SignedIn {
   customer: SignedInCustomer;
   tokens: SessionTokens;
 }
 
-type StoredCustomer = Pick<Customer, "name" | "mustChangePassword" | "consent"> & { _id: Types.ObjectId };
+export type StoredCustomer = Pick<Customer, "name" | "mustChangePassword" | "consent"> & {
+  _id: Types.ObjectId;
+};
 
 const MOBILE_TAKEN = "This number already has an account. Log in, or use 'Forgot password'";
 
@@ -75,9 +77,10 @@ export async function signInCustomer({ mobile, password }: Login, caller: Caller
   return signIn(account, "PASSWORD", caller);
 }
 
-async function signIn(
+/** Starts a session for an account whose password or Google sign-in has just been checked. */
+export async function signIn(
   account: StoredCustomer,
-  method: "PASSWORD" | "SIGN_UP",
+  method: "PASSWORD" | "SIGN_UP" | "GOOGLE" | "GOOGLE_SIGN_UP" | "GOOGLE_LINK",
   { requestId, deviceLabel }: Caller,
 ): Promise<SignedIn> {
   const id = String(account._id);

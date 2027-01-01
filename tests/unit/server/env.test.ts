@@ -57,4 +57,35 @@ describe("parseEnv (architecture §14.2)", () => {
     expect(message).toContain("RATE_LIMIT_SALT must have at least 32 characters");
     expect(message).not.toMatch(/secret|short-salt/);
   });
+
+  describe("Google sign-in client (FR-047, architecture §8)", () => {
+    const google = {
+      GOOGLE_CLIENT_ID: "123-abc.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "google-secret",
+    };
+
+    it("is optional, and empty lines count as not set", () => {
+      expect(parseEnv(valid).GOOGLE_CLIENT_ID).toBeUndefined();
+      const empty = parseEnv({ ...valid, GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "" });
+      expect(empty.GOOGLE_CLIENT_ID).toBeUndefined();
+      expect(empty.GOOGLE_CLIENT_SECRET).toBeUndefined();
+    });
+
+    it("accepts a client ID together with its secret", () => {
+      expect(parseEnv({ ...valid, ...google })).toMatchObject(google);
+    });
+
+    it.each([
+      ["only the ID", { GOOGLE_CLIENT_ID: google.GOOGLE_CLIENT_ID }],
+      ["only the secret", { GOOGLE_CLIENT_SECRET: google.GOOGLE_CLIENT_SECRET }],
+    ])("refuses %s", (_case, partial) => {
+      expect(() => parseEnv({ ...valid, ...partial })).toThrow(/must be set together/);
+    });
+
+    it("refuses an ID that is not a Google OAuth client ID", () => {
+      expect(() => parseEnv({ ...valid, ...google, GOOGLE_CLIENT_ID: "123-abc" })).toThrow(
+        /GOOGLE_CLIENT_ID must end with \.apps\.googleusercontent\.com/,
+      );
+    });
+  });
 });

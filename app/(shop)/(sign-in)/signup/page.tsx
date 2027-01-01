@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Create account", robots: { index: false } };
 
-/** C10 Sign up (FR-046). "Continue with Google" joins it in TASK-009. */
+/** C10 Sign up (FR-046), with "Continue with Google" (FR-047). */
 export default function SignUpPage() {
   return (
     <>

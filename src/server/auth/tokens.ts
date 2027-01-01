@@ -85,6 +85,51 @@ export async function checkAccessToken(token: string, accountType: AccountType):
   }
 }
 
+/**
+ * Short-lived signed notes kept in a cookie between two steps of a sign-in, such as the
+ * Google round trip (ADR-018). Signed with the same keys as the access tokens, with an
+ * audience of their own, so no note can pass for a session or for another kind of note.
+ */
+export async function signStepToken(
+  claims: Record<string, string>,
+  audience: `suvai-${string}`,
+  seconds: number,
+): Promise<string> {
+  const [{ kid, secret }] = getEnv().JWT_SIGNING_KEYS;
+  return new SignJWT(claims)
+    .setProtectedHeader({ alg: ALGORITHM, kid })
+    .setIssuer(ISSUER)
+    .setAudience(audience)
+    .setIssuedAt()
+    .setExpirationTime(`${seconds}s`)
+    .sign(encoder.encode(secret));
+}
+
+/** The note's claims, checked with `schema`; null when it is missing, forged, expired or of another kind. */
+export async function readStepToken<Claims>(
+  token: string | undefined,
+  audience: `suvai-${string}`,
+  schema: z.ZodType<Claims>,
+): Promise<Claims | null> {
+  if (!token) {
+    return null;
+  }
+  try {
+    const { payload } = await jwtVerify(token, keyFor, {
+      algorithms: [ALGORITHM],
+      issuer: ISSUER,
+      audience,
+      requiredClaims: ["exp"],
+    });
+    return schema.safeParse(payload).data ?? null;
+  } catch (error) {
+    if (error instanceof errors.JOSEError) {
+      return null;
+    }
+    throw error;
+  }
+}
+
 /** 256 random bits. Only the browser gets the token; the database keeps its hash. */
 export function createRefreshToken(): { token: string; hash: string } {
   const token = randomBytes(REFRESH_TOKEN_BYTES).toString("base64url");

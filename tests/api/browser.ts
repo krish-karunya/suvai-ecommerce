@@ -16,9 +16,11 @@ export class Browser {
     method: "GET" | "POST" | "PATCH",
     body?: unknown,
     params: Record<string, string> = {},
+    /** The address, for endpoints that read the query. */
+    path = "/api/test",
   ): Promise<{ status: number; body: unknown; response: Response }> {
     const cookie = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
-    const request = new Request(`${SITE}/api/test`, {
+    const request = new Request(`${SITE}${path}`, {
       method,
       headers: { cookie, origin: SITE, "content-type": "application/json" },
       ...(body !== undefined && { body: JSON.stringify(body) }),

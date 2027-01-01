@@ -13,6 +13,8 @@ export default defineConfig({
       SITE_URL: "http://localhost:3000",
       RATE_LIMIT_SALT: "test-only-salt-test-only-salt-test",
       JWT_SIGNING_KEYS: JSON.stringify([{ kid: "test", secret: "test-only-".repeat(5) }]),
+      GOOGLE_CLIENT_ID: "suvai-test.apps.googleusercontent.com",
+      GOOGLE_CLIENT_SECRET: "test-only-google-secret",
     },
     projects: [
       {

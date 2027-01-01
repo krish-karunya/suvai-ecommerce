@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = { title: "Log in", robots: { index: false } };
 
-/** C09 Log in (FR-048). "Continue with Google" joins it in TASK-009. */
+/** C09 Log in (FR-048), with "Continue with Google" (FR-047). */
 export default function LoginPage() {
   return (
     <>

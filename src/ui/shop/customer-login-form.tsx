@@ -2,6 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
@@ -15,13 +16,15 @@ import { PasswordInput } from "@/ui/components/password-input";
 import { callApi, messageOf } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
 
+import { GoogleButton, googleProblemOf, OrDivider } from "./google-button";
 import { CHANGE_PASSWORD_HREF, signInHref } from "./shop-nav";
 import { useReturnTo } from "./use-return-to";
 
 /** Log in with mobile and password (C09, FR-048). */
 export function CustomerLoginForm() {
   const { returnTo, checking } = useReturnTo();
-  const [problem, setProblem] = useState<string>();
+  const googleProblem = googleProblemOf(useSearchParams().get("error"));
+  const [problem, setProblem] = useState<string | undefined>(googleProblem);
   const [done, setDone] = useState(false);
   const { register, handleSubmit, formState } = useForm<LoginInput, unknown, Login>({
     resolver: zodResolver(loginSchema),
@@ -79,6 +82,8 @@ export function CustomerLoginForm() {
           {busy ? "Logging in…" : "Log in"}
         </Button>
       </form>
+      <OrDivider />
+      <GoogleButton returnTo={returnTo} />
       <p className="text-center">
         New to SUVAI?{" "}
         <Link
