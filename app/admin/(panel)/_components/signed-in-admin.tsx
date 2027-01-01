@@ -2,8 +2,8 @@ import Link from "next/link";
 
 import { currentAdmin } from "@/server/auth/current-admin";
 import { ADMIN_ACCOUNTS } from "@/ui/admin/admin-nav";
-import { Avatar } from "@/ui/admin/avatar";
 import { SignOutButton } from "@/ui/admin/sign-out-button";
+import { Avatar } from "@/ui/components/avatar";
 
 /** Bottom of the laptop menu: who is signed in, with a link to the accounts (A17). */
 export async function SignedInAdmin() {

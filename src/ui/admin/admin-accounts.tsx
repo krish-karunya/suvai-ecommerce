@@ -12,6 +12,7 @@ import {
   type AdminAccount,
 } from "@/shared/schemas/admin";
 import { Alert } from "@/ui/components/alert";
+import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { Chip } from "@/ui/components/chip";
 import {
@@ -27,7 +28,6 @@ import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 
 import { AddAdminPanel } from "./add-admin-panel";
 import { ADMIN_PASSWORD, handleAdminSignInError } from "./admin-session";
-import { Avatar } from "./avatar";
 import { CopyPassword } from "./copy-password";
 
 /** `lastSignIn` is ready to show, in India time; null before the first sign-in. */

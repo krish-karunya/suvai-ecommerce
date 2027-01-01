@@ -13,7 +13,7 @@ export class Browser {
 
   async call(
     endpoint: Endpoint,
-    method: "GET" | "POST" | "PATCH",
+    method: "GET" | "POST" | "PATCH" | "DELETE",
     body?: unknown,
     params: Record<string, string> = {},
     /** The address, for endpoints that read the query. */

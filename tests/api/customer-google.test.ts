@@ -5,6 +5,7 @@ import { POST as complete } from "@/../app/api/auth/google/complete/route";
 import { GET as start } from "@/../app/api/auth/google/start/route";
 import { POST as login } from "@/../app/api/auth/login/route";
 import { POST as signUp } from "@/../app/api/auth/signup/route";
+import { readGoogleReauth } from "@/server/auth/google";
 import { AuditLogModel, CustomerModel, ShopSettingsModel } from "@/server/db/models";
 import { meSchema } from "@/shared/schemas/customer";
 
@@ -41,6 +42,7 @@ afterEach(() => {
 
 interface SignInOptions {
   returnTo?: string;
+  reauth?: boolean;
   claims?: Record<string, unknown>;
   forged?: boolean;
 }
@@ -53,7 +55,7 @@ async function continueWithGoogle(browser: Browser, options: SignInOptions = {})
     "GET",
     undefined,
     {},
-    `/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`,
+    `/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}${options.reauth ? "&reauth=1" : ""}`,
   );
   expect(started.status).toBe(302);
   const googlePage = new URL(started.response.headers.get("Location") ?? "");
@@ -263,5 +265,26 @@ describe("API-018: answers that don't sign in", () => {
     const back = await continueWithGoogle(phone);
     expect(locationOf(back)).toBe("/login?error=disabled");
     expect(phone.cookieNames).not.toContain(ACCESS);
+  });
+});
+
+describe("confirming with Google before deleting the account (FR-051, API-024)", () => {
+  it("returns a proof in the fragment and starts no session", async () => {
+    await continueWithGoogle(phone);
+    await phone.call(complete, "POST", finish);
+    const account = await CustomerModel.findOne({ mobile: MOBILE }).orFail();
+
+    const laptop = new Browser();
+    const back = await continueWithGoogle(laptop, { returnTo: "/account?tab=security", reauth: true });
+    const location = locationOf(back) ?? "";
+    expect(location).toMatch(/^\/account\?tab=security#reauth=[\w-]+\.[\w-]+\.[\w-]+$/);
+    expect(laptop.cookieNames).not.toContain(ACCESS);
+    expect(await readGoogleReauth(location.split("#reauth=")[1])).toBe(String(account._id));
+  });
+
+  it("says so when that Google account has no SUVAI account", async () => {
+    const back = await continueWithGoogle(phone, { returnTo: "/account", reauth: true });
+    expect(locationOf(back)).toBe("/account#reauth=failed");
+    expect(phone.cookieNames).not.toContain(PENDING);
   });
 });

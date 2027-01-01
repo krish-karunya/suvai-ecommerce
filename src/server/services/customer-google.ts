@@ -29,6 +29,13 @@ export async function signInWithGoogle(
   return { status: "SIGNED_IN", signedIn: await signInLinked(account, profile.email, caller) };
 }
 
+/** The active account linked to this Google ID, for confirming a deletion (FR-051). */
+export async function findGoogleAccountId(googleId: string): Promise<string | null> {
+  await connectToDatabase();
+  const account = await CustomerModel.findOne({ googleSub: googleId, status: "ACTIVE" }, { _id: 1 }).lean();
+  return account ? String(account._id) : null;
+}
+
 /**
  * The first Google sign-in, with the mobile number (API-019):
  * - a number without an account gets a new account with Google linked and no password (AC-1);

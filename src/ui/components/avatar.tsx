@@ -1,6 +1,6 @@
 import { cn } from "@/ui/lib/cn";
 
-/** The first letter of an admin's name on a yellow circle. */
+/** The first letter of a name on a yellow circle (admins, customers). */
 export function Avatar({ name, className }: { name: string; className?: string }) {
   return (
     <span

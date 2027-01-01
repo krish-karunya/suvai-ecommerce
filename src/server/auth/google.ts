@@ -26,6 +26,9 @@ export const PENDING_SECONDS = 10 * 60;
 
 const FLOW_AUDIENCE = "suvai-google-flow";
 const PENDING_AUDIENCE = "suvai-google-pending";
+const REAUTH_AUDIENCE = "suvai-google-reauth";
+/** A fresh Google sign-in confirms a deletion for 5 minutes (FR-051). */
+const REAUTH_SECONDS = 5 * 60;
 
 /** Sent only to the Google endpoints. */
 const FLOW_COOKIE = "__Secure-suvai_google_flow";
@@ -38,6 +41,8 @@ const flowSchema = z.object({
   verifier: z.string().min(1),
   nonce: z.string().min(1),
   returnTo: z.string(),
+  /** "1" when the sign-in only confirms who the customer is, before deleting the account. */
+  reauth: z.enum(["0", "1"]),
 });
 
 const idTokenSchema = z.object({
@@ -81,12 +86,21 @@ export function isGoogleConfigured(): boolean {
  * Google's page to send the visitor to, and the cookie that remembers what was asked for.
  * Null when Google sign-in is not set up here.
  */
-export async function startGoogleSignIn(returnTo: string): Promise<{ url: URL; cookie: string } | null> {
+export async function startGoogleSignIn(
+  returnTo: string,
+  { reauth = false }: { reauth?: boolean } = {},
+): Promise<{ url: URL; cookie: string } | null> {
   const client = googleClient();
   if (!client) {
     return null;
   }
-  const flow = { state: generateState(), verifier: generateCodeVerifier(), nonce: generateState(), returnTo };
+  const flow = {
+    state: generateState(),
+    verifier: generateCodeVerifier(),
+    nonce: generateState(),
+    returnTo,
+    reauth: reauth ? "1" : "0",
+  };
   const url = client.google.createAuthorizationURL(flow.state, flow.verifier, SCOPES);
   url.searchParams.set("nonce", flow.nonce);
   url.searchParams.set("prompt", "select_account");
@@ -101,7 +115,7 @@ export async function readFlowReturnTo(request: Request): Promise<string | null>
 }
 
 export type GoogleCallbackResult =
-  | { ok: true; profile: GoogleProfile; returnTo: string }
+  | { ok: true; profile: GoogleProfile; returnTo: string; reauth: boolean }
   | {
       ok: false;
       reason: "NOT_CONFIGURED" | "NO_FLOW" | "STATE_MISMATCH" | "EXCHANGE_FAILED" | "BAD_ID_TOKEN";
@@ -145,6 +159,7 @@ export async function finishGoogleCallback(
     ok: true,
     profile: { googleId: claims.sub, email: claims.email, name: claims.name ?? "" },
     returnTo: flow.returnTo,
+    reauth: flow.reauth === "1",
   };
 }
 
@@ -205,4 +220,15 @@ export async function readPendingSignUp(token: string | undefined): Promise<Pend
 
 function pendingCookie(value: string, maxAge: number): string {
   return `${PENDING_COOKIE}=${value}; Path=/; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+/** Proof of a fresh Google sign-in to the account, for deleting it (API-024, FR-051). */
+export async function issueGoogleReauth(customerId: string): Promise<string> {
+  return signStepToken({ customerId }, REAUTH_AUDIENCE, REAUTH_SECONDS);
+}
+
+/** The account a reauth token was issued for; null when it is missing, forged or expired. */
+export async function readGoogleReauth(token: string | undefined): Promise<string | null> {
+  const claims = await readStepToken(token, REAUTH_AUDIENCE, z.object({ customerId: z.string() }));
+  return claims?.customerId ?? null;
 }

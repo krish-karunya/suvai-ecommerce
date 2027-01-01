@@ -40,7 +40,8 @@ async function prepareDatabase(): Promise<void> {
   // Loaded only now, because the settings are read when these files are first used.
   const { connectToDatabase, disconnectFromDatabase } = await import("@/server/db/connect");
   const { hashPassword } = await import("@/server/auth/passwords");
-  const { ALL_MODELS, AdminUserModel, AuthSessionModel } = await import("@/server/db/models");
+  const { ALL_MODELS, AdminUserModel, AuthSessionModel, DeliveryAreaModel } =
+    await import("@/server/db/models");
 
   await connectToDatabase();
   for (const model of ALL_MODELS) {
@@ -60,6 +61,11 @@ async function prepareDatabase(): Promise<void> {
     const mustChangePassword = loginId === E2E_NEWCOMER.loginId;
     await AdminUserModel.create({ loginId, name, passwordHash, mustChangePassword });
   }
+  // For saved addresses (FR-049).
+  await DeliveryAreaModel.create([
+    { name: "Gandhi Nagar", chargePaise: 3000 },
+    { name: "Kosapalayam", chargePaise: 4000 },
+  ]);
   const inOneDay = new Date(Date.now() + 24 * 60 * 60 * 1000);
   await AuthSessionModel.create({
     _id: E2E_ADMIN.sessionId,

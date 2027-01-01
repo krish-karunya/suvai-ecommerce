@@ -2,6 +2,8 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 
 import {
   finishGoogleCallback,
+  issueGoogleReauth,
+  readGoogleReauth,
   readPendingSignUp,
   setPendingCookie,
   startGoogleSignIn,
@@ -91,6 +93,7 @@ describe("finishGoogleCallback (API-018, FR-047)", () => {
       ok: true,
       profile: { googleId: "google-1234", email: "lakshmi@example.com", name: "Lakshmi Devi" },
       returnTo: "/checkout",
+      reauth: false,
     });
     const verifier = google.lastExchange?.get("code_verifier");
     expect(verifier).toBeDefined();
@@ -216,5 +219,28 @@ describe("the note that waits for the mobile number (API-018, API-019)", () => {
   it("can't be made from the flow cookie, which has another audience", async () => {
     const { cookie } = await start();
     expect(await readPendingSignUp(cookie.split("=")[1])).toBeNull();
+  });
+});
+
+describe("confirming with Google before deleting the account (FR-051)", () => {
+  it("marks the flow as a confirmation and returns that with the answer", async () => {
+    const started = await startGoogleSignIn("/account?tab=security", { reauth: true });
+    const [name, value] = cookiePair(started!.cookie);
+    google.idToken = await google.signIdToken({ ...profile, nonce: started!.url.searchParams.get("nonce") });
+    const answer = await finishGoogleCallback(
+      callback(`${name}=${value}`),
+      { code: "abc", state: started!.url.searchParams.get("state")! },
+      google.keys(),
+    );
+    expect(answer).toMatchObject({ ok: true, reauth: true, returnTo: "/account?tab=security" });
+  });
+
+  it("issues a 5-minute proof for one account", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-01T04:30:00Z") });
+    const proof = await issueGoogleReauth("65a1b2c3d4e5f60718293a4b");
+    expect(await readGoogleReauth(proof)).toBe("65a1b2c3d4e5f60718293a4b");
+    expect(await readGoogleReauth("forged")).toBeNull();
+    vi.setSystemTime(new Date("2027-01-01T04:36:00Z"));
+    expect(await readGoogleReauth(proof)).toBeNull();
   });
 });

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { PENDING_COOKIE, readPendingSignUp } from "@/server/auth/google";
+import { maskEmail } from "@/shared/contact";
 import { safeReturnTo } from "@/shared/return-to";
 import { Button } from "@/ui/components/button";
 import { Skeleton } from "@/ui/components/loading";
@@ -51,11 +52,4 @@ async function PendingGoogleSignUp() {
       <GoogleSignUpForm name={pending.name} returnTo={safeReturnTo(pending.returnTo, "/")} />
     </>
   );
-}
-
-/** "lakshmi•••@gmail.com": enough for the customer to recognise the account (C11). */
-function maskEmail(email: string): string {
-  const [local = "", domain = ""] = email.split("@");
-  const shown = local.slice(0, Math.min(7, Math.max(1, Math.floor(local.length / 2))));
-  return `${shown}•••@${domain}`;
 }

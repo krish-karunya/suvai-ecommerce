@@ -6,12 +6,13 @@ import {
   clearFlowCookie,
   clearPendingCookie,
   finishGoogleCallback,
+  issueGoogleReauth,
   readFlowReturnTo,
   setPendingCookie,
 } from "@/server/auth/google";
 import { AppError } from "@/server/errors";
 import { route } from "@/server/http/route";
-import { signInWithGoogle } from "@/server/services/customer-google";
+import { findGoogleAccountId, signInWithGoogle } from "@/server/services/customer-google";
 import { CHANGE_PASSWORD_PATH, GOOGLE_SIGN_UP_PATH } from "@/shared/paths";
 
 /** Google adds parameters of its own (scope, authuser, prompt…), so unknown ones are allowed. */
@@ -43,6 +44,14 @@ export const GET = route(
     if (!answer.ok) {
       log.warn({ reason: answer.reason }, "google sign-in refused");
       return redirect(loginWithError("google", "/"), headers);
+    }
+
+    if (answer.reauth) {
+      // Only a confirmation before deleting the account: no session starts. The proof goes
+      // in the fragment, which the browser never sends to a server or writes to a log.
+      const customerId = await findGoogleAccountId(answer.profile.googleId);
+      const proof = customerId === null ? "failed" : await issueGoogleReauth(customerId);
+      return redirect(`${answer.returnTo}#reauth=${proof}`, headers);
     }
 
     try {

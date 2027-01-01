@@ -14,3 +14,10 @@ export function telHref(phone: string): string {
 export function whatsappHref(phone: string): string {
   return `https://wa.me/${phone.replace(/\D/g, "")}`;
 }
+
+/** "lakshmi•••@gmail.com": enough for the customer to recognise their own account (C11, C18). */
+export function maskEmail(email: string): string {
+  const [local = "", domain = ""] = email.split("@");
+  const shown = local.slice(0, Math.min(7, Math.max(1, Math.floor(local.length / 2))));
+  return `${shown}•••@${domain}`;
+}
