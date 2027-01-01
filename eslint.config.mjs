@@ -98,7 +98,7 @@ export default defineConfig([
   // Mongoose types its plain option objects ({ type: String, … }) as classes, but literals are its
   // documented way to write a schema. It also has its own name for Date, which confuses the rule.
   {
-    files: ["src/server/**/*.ts", "tests/api/**/*.ts"],
+    files: ["src/server/**/*.ts", "tests/api/**/*.ts", "tests/e2e/server.mts"],
     rules: { "@typescript-eslint/no-unsafe-class-instance-assignment": "off" },
   },
 

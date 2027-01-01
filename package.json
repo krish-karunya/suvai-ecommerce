@@ -27,9 +27,12 @@
     "prepare": "husky",
     "db:init-settings": "tsx --env-file-if-exists=.env.local scripts/init-settings.mts",
     "demo:seed": "tsx --env-file-if-exists=.env.local scripts/seed-demo.mts",
-    "demo:remove": "tsx --env-file-if-exists=.env.local scripts/remove-demo.mts"
+    "demo:remove": "tsx --env-file-if-exists=.env.local scripts/remove-demo.mts",
+    "admin:create": "tsx --env-file-if-exists=.env.local scripts/create-admin.mts",
+    "admin:reset-password": "tsx --env-file-if-exists=.env.local scripts/reset-admin-password.mts"
   },
   "dependencies": {
+    "@hookform/resolvers": "7.1.2",
     "@node-rs/argon2": "2.2.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
@@ -41,6 +44,7 @@
     "radix-ui": "1.10.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-hook-form": "7.95.0",
     "tailwind-merge": "3.7.3",
     "zod": "4.6.7"
   },

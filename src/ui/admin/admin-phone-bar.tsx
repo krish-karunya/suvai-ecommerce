@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu } from "lucide-react";
+import { LogOut, Menu } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -11,6 +11,7 @@ import { cn } from "@/ui/lib/cn";
 import { isActiveAdminItem, PHONE_MORE_NAV, PHONE_NAV, type AdminCounts } from "./admin-nav";
 import { AdminNavLink } from "./admin-nav-link";
 import { MenuCount } from "./admin-sidebar";
+import { SignOutButton } from "./sign-out-button";
 
 const ITEM =
   "relative flex h-16 flex-1 flex-col items-center justify-center gap-0.5 text-caption font-semibold text-brand-100";
@@ -72,6 +73,10 @@ export function AdminPhoneBar({ counts }: { counts: AdminCounts }) {
               );
             })}
           </ul>
+          <SignOutButton className="flex min-h-12 items-center gap-3 rounded-md border-t border-line-200 px-3 font-semibold text-tomato-700 hover:bg-cream-050">
+            <LogOut className="size-5" strokeWidth={1.75} aria-hidden />
+            Sign out
+          </SignOutButton>
         </DialogContent>
       </Dialog>
     </nav>

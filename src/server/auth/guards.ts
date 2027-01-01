@@ -70,7 +70,8 @@ async function isCustomer(request: Request): Promise<boolean> {
   return check.status === "VALID";
 }
 
-async function assertAccountUsable(
+/** Refuses a disabled or deleted account, an ended session and an unchanged temporary password. */
+export async function assertAccountUsable(
   identity: Identity,
   { allowPasswordChange = false, checkSession }: GuardOptions & { checkSession: boolean },
 ): Promise<void> {

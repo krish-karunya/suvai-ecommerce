@@ -1,3 +1,5 @@
+import type { AppError } from "@/server/errors";
+
 import { SESSION_RULES, type AccountType } from "./accounts";
 
 /**
@@ -49,6 +51,15 @@ export function setSessionCookies(headers: Headers, accountType: AccountType, to
 export function clearSessionCookies(headers: Headers, accountType: AccountType): void {
   headers.append("Set-Cookie", accessCookie(accountType, "", 0));
   headers.append("Set-Cookie", refreshCookie(accountType, "", 0));
+}
+
+/** For `route()`: takes the cookies away once the session behind them has ended. */
+export function clearCookiesWhenEnded(accountType: AccountType) {
+  return (error: AppError, headers: Headers): void => {
+    if (error.code === "SESSION_ENDED") {
+      clearSessionCookies(headers, accountType);
+    }
+  };
 }
 
 export function readCookie(request: Request, name: string): string | undefined {

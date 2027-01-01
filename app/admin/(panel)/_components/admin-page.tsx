@@ -1,14 +1,19 @@
 import { connection } from "next/server";
 import { Suspense, type ReactNode } from "react";
 
+import { currentAdmin } from "@/server/auth/current-admin";
 import { getShopInfo } from "@/server/shop/shop-info";
 import { formatLongDate } from "@/shared/dates";
 import { AdminTopBar } from "@/ui/admin/admin-top-bar";
+import { Skeleton } from "@/ui/components/loading";
 import { MAIN_CONTENT_ID } from "@/ui/components/skip-link";
 
 import { getAdminCounts } from "./admin-counts";
 
-/** An admin page: the top bar with its title, then the content. */
+/**
+ * An admin page: the top bar with its title, then the content. The content is rendered
+ * only for a signed-in admin, so nothing in it can reach anyone else.
+ */
 export async function AdminPage({ title, children }: { title: string; children: ReactNode }) {
   const [shop, counts] = await Promise.all([getShopInfo(), getAdminCounts()]);
   return (
@@ -28,10 +33,17 @@ export async function AdminPage({ title, children }: { title: string; children: 
         tabIndex={-1}
         className="flex flex-1 flex-col gap-5 p-4 outline-none lg:px-8 lg:py-6"
       >
-        {children}
+        <Suspense fallback={<Skeleton className="h-48" />}>
+          <SignedInOnly>{children}</SignedInOnly>
+        </Suspense>
       </main>
     </>
   );
+}
+
+async function SignedInOnly({ children }: { children: ReactNode }) {
+  await currentAdmin();
+  return children;
 }
 
 /** Today's date in India, worked out per visit rather than when the page was built. */

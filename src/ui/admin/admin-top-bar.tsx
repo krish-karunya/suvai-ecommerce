@@ -29,7 +29,7 @@ export function AdminTopBar({ title, subtitle, shopState, newOrders }: AdminTopB
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2.5 border-b border-line-200 bg-surface px-4 lg:gap-4 lg:px-8">
       <div className="min-w-0">
-        <h1 className="truncate font-display text-h2">{title}</h1>
+        <h1 className="line-clamp-2 font-display text-h2 leading-6 lg:leading-6.5">{title}</h1>
         <div className="hidden text-caption font-normal text-ink-600 lg:block">{subtitle}</div>
       </div>
       <Link

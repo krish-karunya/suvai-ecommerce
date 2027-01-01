@@ -4,8 +4,7 @@ import { EmptyState } from "@/ui/components/empty-state";
 
 import { AdminPage } from "./_components/admin-page";
 
-// Placeholder for the admin frame. The dashboard (A02, FR-044) is built in TASK-031,
-// and sign-in protects every admin page from TASK-007.
+// Placeholder for the admin frame. The dashboard (A02, FR-044) is built in TASK-031.
 export default function DashboardPage() {
   return (
     <AdminPage title="Dashboard">

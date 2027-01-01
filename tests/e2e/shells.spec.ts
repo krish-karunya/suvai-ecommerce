@@ -121,6 +121,7 @@ test.describe("admin frame on a phone (A03)", () => {
       "Dishes",
       "Customers",
       "Settings",
+      "Admin accounts",
     ]);
     await page.keyboard.press("Escape");
     await expect(more).toBeHidden();
@@ -137,11 +138,12 @@ test.describe("admin frame on a laptop (A02)", () => {
   test.use({ viewport: LAPTOP });
   test.beforeEach(({ context, baseURL }) => signInAs("ADMIN", context, baseURL));
 
-  test("shows the sidebar with the nine sections and today's date", async ({ page }) => {
+  test("shows the sidebar with the nine sections, who is signed in, and today's date", async ({ page }) => {
     await page.goto("/admin");
 
     const menu = page.getByRole("navigation", { name: "Admin menu" });
-    await expect(menu.getByRole("link")).toHaveCount(9);
+    await expect(menu.getByRole("link")).toHaveCount(10);
+    await expect(menu.getByRole("link", { name: "Owner, admin accounts" })).toBeVisible();
     await expect(menu.getByRole("link", { name: "Dashboard" })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("button", { name: "More" })).toBeHidden();
 

@@ -31,15 +31,15 @@ export default defineConfig({
     ? {}
     : {
         webServer: {
-          command: `npm run start -- --port ${PORT}`,
+          command: `npx tsx tests/e2e/server.mts ${PORT}`,
           url: baseURL,
           reuseExistingServer: !isCI,
           timeout: 120_000,
-          // Stand-in settings, unless real ones are given. No test needs the database yet.
+          // The server script adds MONGODB_URI: a temporary database, never a real one.
+          gracefulShutdown: { signal: "SIGTERM", timeout: 10_000 },
           env: {
-            MONGODB_URI: process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/suvai_e2e",
             SITE_URL: baseURL,
-            RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT ?? "e2e-only-salt-e2e-only-salt-e2e-only",
+            RATE_LIMIT_SALT: "e2e-only-salt-e2e-only-salt-e2e-only",
             // Always the test keys: the tests sign their own tokens with them.
             JWT_SIGNING_KEYS: JSON.stringify(E2E_SIGNING_KEYS),
           },

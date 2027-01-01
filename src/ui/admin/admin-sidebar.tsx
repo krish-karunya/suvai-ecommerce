@@ -4,8 +4,10 @@ import { cn } from "@/ui/lib/cn";
 import { SIDEBAR_NAV, type AdminCounts } from "./admin-nav";
 import { AdminNavLink } from "./admin-nav-link";
 
-/** Dark-green menu on laptops (DD-17). The signed-in admin and "Sign out" join it in TASK-007. */
-export function AdminSidebar({ counts }: { counts: AdminCounts }) {
+import type { ReactNode } from "react";
+
+/** Dark-green menu on laptops (DD-17). `account` shows who is signed in. */
+export function AdminSidebar({ counts, account }: { counts: AdminCounts; account: ReactNode }) {
   return (
     <nav
       aria-label="Admin menu"
@@ -27,6 +29,7 @@ export function AdminSidebar({ counts }: { counts: AdminCounts }) {
           {count && counts[count] > 0 ? <MenuCount kind={count} value={counts[count]} /> : null}
         </AdminNavLink>
       ))}
+      <div className="mt-auto pt-4">{account}</div>
     </nav>
   );
 }

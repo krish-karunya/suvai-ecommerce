@@ -29,6 +29,8 @@ interface RouteOptions<Params, Query, Body> {
   body?: z.ZodType<Body>;
   rateLimit?: RateLimitName;
   cache?: keyof typeof CACHE_CONTROL;
+  /** Adds headers to a refusal, e.g. to remove the cookies of a session that has ended. */
+  onRefusal?: (error: AppError, headers: Headers) => void;
 }
 
 export interface RouteInput<Params, Query, Body> {
@@ -80,6 +82,7 @@ export function route<Params = undefined, Query = undefined, Body = undefined>(
       }
       refusal = appError.code;
       response = errorResponse(appError, requestId);
+      options.onRefusal?.(appError, response.headers);
     }
 
     log.info(

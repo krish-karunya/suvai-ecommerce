@@ -7,6 +7,7 @@ import {
   Settings,
   Sprout,
   Tag,
+  UserCog,
   Users,
   type LucideIcon,
 } from "lucide-react";
@@ -26,6 +27,8 @@ export interface AdminCounts {
 }
 
 export const ADMIN_HOME = "/admin";
+/** On laptops the name at the bottom of the menu links to it. */
+export const ADMIN_ACCOUNTS = "/admin/settings/admins";
 export const ADMIN_ORDERS = "/admin/orders";
 /** Opening hours and the pause switch live here; the status chip links to it (DD-02). */
 export const ADMIN_HOURS = "/admin/settings?tab=hours";
@@ -52,7 +55,11 @@ export const SIDEBAR_NAV: readonly AdminNavItem[] = [DASHBOARD, ORDERS, PRODUCTS
 
 /** Phone bottom bar; "More" opens the remaining sections. */
 export const PHONE_NAV: readonly AdminNavItem[] = [ORDERS, STOCK, DASHBOARD];
-export const PHONE_MORE_NAV: readonly AdminNavItem[] = [PRODUCTS, ...REST];
+export const PHONE_MORE_NAV: readonly AdminNavItem[] = [
+  PRODUCTS,
+  ...REST,
+  { label: "Admin accounts", href: ADMIN_ACCOUNTS, icon: UserCog },
+];
 
 /** The dashboard is active only on its own page; other sections include their sub-pages. */
 export function isActiveAdminItem(pathname: string, href: string): boolean {

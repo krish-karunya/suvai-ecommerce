@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { isActiveAdminItem, PHONE_MORE_NAV, PHONE_NAV, SIDEBAR_NAV } from "@/ui/admin/admin-nav";
+import {
+  ADMIN_ACCOUNTS,
+  isActiveAdminItem,
+  PHONE_MORE_NAV,
+  PHONE_NAV,
+  SIDEBAR_NAV,
+} from "@/ui/admin/admin-nav";
 import { cn } from "@/ui/lib/cn";
 import { shellPartsFor } from "@/ui/shop/shell-rules";
 import { categoryHref, isInSection } from "@/ui/shop/shop-nav";
@@ -70,7 +76,7 @@ describe("admin navigation (DD-17, DD-18)", () => {
   it("reaches every section from the phone bar or its More menu", () => {
     expect(PHONE_NAV.map(({ label }) => label)).toEqual(["Orders", "Stock", "Dashboard"]);
     const onPhone = [...PHONE_NAV, ...PHONE_MORE_NAV].map(({ href }) => href);
-    expect(onPhone.sort()).toEqual(SIDEBAR_NAV.map(({ href }) => href).sort());
+    expect(onPhone.sort()).toEqual([...SIDEBAR_NAV.map(({ href }) => href), ADMIN_ACCOUNTS].sort());
   });
 
   it("marks the dashboard active only on its own page", () => {
