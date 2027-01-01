@@ -1,3 +1,5 @@
+import { fontVariables } from "@/ui/fonts";
+
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
@@ -11,11 +13,14 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Lets the bottom bars reach the edge of phones with a home indicator.
+  viewportFit: "cover",
+  themeColor: "#1f6b3a",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={fontVariables}>
       <body>{children}</body>
     </html>
   );

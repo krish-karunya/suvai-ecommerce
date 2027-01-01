@@ -48,3 +48,6 @@ next-env.d.ts
 
 # env files: only the example is committed
 !.env.example
+
+# secret scan report (CI)
+results.sarif

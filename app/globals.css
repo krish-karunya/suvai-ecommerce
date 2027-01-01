@@ -1,2 +1,159 @@
-/* Design tokens and base styles are added in TASK-002 (SUVAI design system). */
 @import "tailwindcss";
+
+/*
+ * SUVAI design tokens (design/documentation/DESIGN_SYSTEM.md, DEC-60).
+ * Tailwind's own colours, type sizes, radii and shadows are switched off, so only
+ * approved values can be used. Sizes are in rem so they follow the reader's text size.
+ */
+@theme {
+  /* Colour */
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-brand-900: #123f22;
+  --color-brand-800: #17532d;
+  --color-brand-700: #1f6b3a;
+  --color-brand-100: #e6f3ea;
+  --color-turmeric-700: #8a5a00;
+  --color-turmeric-500: #f5b301;
+  --color-turmeric-100: #fdf1cc;
+  --color-tomato-700: #b5321f;
+  --color-tomato-600: #c4382a;
+  --color-tomato-500: #e4452f;
+  --color-tomato-100: #fce3df;
+  --color-plum-600: #7b2d5b;
+  --color-plum-100: #f3e4ec;
+  --color-cream-050: #fff9ee;
+  --color-surface: #ffffff;
+  --color-line-200: #eee6d6;
+  --color-line-300: #c9c0ae;
+  --color-neutral-100: #f1ece2; /* grey chips and the "Closed now" banner */
+  --color-ink-900: #1b2a21;
+  --color-ink-600: #5f6e64;
+  --color-ink-500: #6b7a70;
+  --color-pastel-mint: #dff3e6;
+  --color-pastel-peach: #fde6d8;
+  --color-pastel-lavender: #ece6f7;
+  --color-pastel-butter: #fff3c9;
+  --color-pastel-sky: #ddeffa;
+
+  /* Type */
+  --text-*: initial;
+  --text-display-xl: 3rem;
+  --text-display-xl--line-height: 3.5rem;
+  --text-display-xl--letter-spacing: -0.5px;
+  --text-display-xl--font-weight: 600;
+  --text-display-lg: 2.125rem;
+  --text-display-lg--line-height: 2.5rem;
+  --text-display-lg--letter-spacing: -0.3px;
+  --text-display-lg--font-weight: 600;
+  --text-h1: 1.625rem;
+  --text-h1--line-height: 2rem;
+  --text-h1--font-weight: 600;
+  --text-h2: 1.25rem;
+  --text-h2--line-height: 1.625rem;
+  --text-h2--font-weight: 600;
+  --text-h3: 1.0625rem;
+  --text-h3--line-height: 1.5rem;
+  --text-h3--font-weight: 700;
+  --text-body-lg: 1rem;
+  --text-body-lg--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.3125rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.125rem;
+  --text-label--font-weight: 600;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
+  --text-caption--font-weight: 500;
+  --text-tiny: 0.6875rem; /* bottom-navigation labels and count badges only */
+  --text-tiny--line-height: 0.875rem;
+  --text-tiny--font-weight: 600;
+  --text-button: 0.9375rem;
+  --text-button--line-height: 1.25rem;
+  --text-button--font-weight: 700;
+  --text-price-lg: 1.375rem;
+  --text-price-lg--line-height: 1.75rem;
+  --text-price-lg--font-weight: 800;
+  --text-price: 1rem;
+  --text-price--line-height: 1.375rem;
+  --text-price--font-weight: 700;
+
+  /* Shape and depth; use rounded-full for pills */
+  --radius-*: initial;
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --shadow-*: initial;
+  --shadow-sm: 0 1px 2px rgb(27 42 33 / 0.06), 0 1px 1px rgb(27 42 33 / 0.04);
+  --shadow-md: 0 6px 20px rgb(27 42 33 / 0.08);
+  --shadow-lg: 0 14px 36px rgb(27 42 33 / 0.14);
+
+  /* Layout: 768 and 1024 are the switch points, content stops at 1280 */
+  --breakpoint-*: initial;
+  --breakpoint-md: 48rem;
+  --breakpoint-lg: 64rem;
+  --breakpoint-xl: 90rem;
+  --container-page: 80rem;
+  --spacing-sidebar: 15.5rem;
+
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-rise-in: rise-in 200ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 1rem;
+    }
+  }
+}
+
+/* The font files are attached in src/ui/fonts; "₹" comes from its own small file. */
+@theme inline {
+  --font-display: var(--font-fraunces-rupee), var(--font-fraunces), "Playfair Display", Georgia, serif;
+  --font-sans: var(--font-jakarta-rupee), var(--font-jakarta), "Nunito", system-ui, sans-serif;
+}
+
+@layer base {
+  :root {
+    --focus-ring: rgb(31 107 58 / 0.35);
+  }
+
+  body {
+    @apply bg-cream-050 font-sans text-body text-ink-900 antialiased;
+  }
+
+  /* One keyboard focus ring on every control (DESIGN_SYSTEM §2). */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 1px;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Put on dark green areas so the focus ring stays visible there. */
+@utility on-dark {
+  --focus-ring: var(--color-turmeric-500);
+}
+
+@utility page-width {
+  @apply mx-auto w-full max-w-page px-4 md:px-8;
+}

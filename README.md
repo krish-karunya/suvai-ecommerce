@@ -46,13 +46,20 @@ app/            Next.js routes: (shop) pages, admin/, api/
 src/domain/     Pure business logic (no framework or database imports), fully unit-tested
 src/server/     Database, repositories, services, auth, AI, images, import, jobs
 src/shared/     Zod schemas and helpers used by the browser and the server
-src/ui/         Components and design tokens
+src/ui/         components/ (base controls), shop/ and admin/ (page frames), fonts/, lib/
 scripts/        Seed and remove demo data, admin setup, database backup and restore
 tests/          unit/, api/, e2e/
 docs/           Project documents
 ```
 
 Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rules stop `src/domain` from importing framework, database or UI code, and stop `src/ui` from importing server code.
+
+## Design system
+
+The SUVAI tokens (colours, type styles, radii, shadows, breakpoints) live in `app/globals.css`. Tailwind's default colours and type sizes are switched off, so only approved values work, e.g. `bg-brand-700`, `text-h2`, `rounded-lg`. Base controls in `src/ui/components` follow the shadcn/ui pattern on Radix primitives.
+
+- Customer pages wrap their content in `ShopPage` (phone header, shop status). Which pages show the bottom navigation, cart bar, category bar and footer is set in one table: `src/ui/shop/shell-rules.ts`.
+- Admin pages wrap their content in `AdminPage` (title bar) inside `app/admin/(panel)`.
 
 ## Definition of done (every task)
 

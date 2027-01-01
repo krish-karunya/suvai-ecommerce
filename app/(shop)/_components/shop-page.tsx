@@ -1,0 +1,39 @@
+import { getShopInfo } from "@/server/shop/shop-info";
+import { MAIN_CONTENT_ID } from "@/ui/components/skip-link";
+import { cn } from "@/ui/lib/cn";
+import { MobileHomeHeader, MobilePageHeader } from "@/ui/shop/mobile-header";
+import { ShopStatusBanner } from "@/ui/shop/shop-status-banner";
+
+import type { ReactNode } from "react";
+
+interface ShopPageProps {
+  /** Title in the phone header. Leave out on the home page, which shows the wordmark. */
+  title?: string;
+  backHref?: string;
+  /** One action on the right of the phone header. */
+  action?: ReactNode;
+  className?: string;
+  children: ReactNode;
+}
+
+/** A customer page: the phone header, the shop status and the page content. */
+export async function ShopPage({ title, backHref, action, className, children }: ShopPageProps) {
+  const { status } = await getShopInfo();
+  return (
+    <>
+      {title === undefined ? (
+        <MobileHomeHeader />
+      ) : (
+        <MobilePageHeader title={title} backHref={backHref} action={action} />
+      )}
+      <ShopStatusBanner status={status} />
+      <main
+        id={MAIN_CONTENT_ID}
+        tabIndex={-1}
+        className={cn("page-width flex-1 py-4 outline-none lg:py-8", className)}
+      >
+        {children}
+      </main>
+    </>
+  );
+}
