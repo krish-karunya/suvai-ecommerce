@@ -1,0 +1,65 @@
+# SUVAI
+
+SUVAI is the online shop for a family grocery shop in Arni, Tamil Nadu. Customers pick vegetarian Indian dishes and the number of people, get one combined grocery list mapped to the shop's real products, and order with pay on delivery. The owner runs orders, stock, products and recipes from the admin panel at `/admin`.
+
+This is V1. The requirements live in the project documents (PRD v1.3.1, architecture v1.2, database v1.0, API v1.0, Stage 7 screens); see [`docs/README.md`](docs/README.md).
+
+## Stack
+
+Next.js (App Router) · TypeScript (strict) · Tailwind CSS + shadcn/ui · Zod · MongoDB Atlas + Mongoose · JWT with rotating refresh tokens · Cloudinary · Gemini (admin recipe drafts only) · Netlify. Every service runs on a free plan.
+
+## Requirements
+
+- Node.js 22.13 or newer (see `.nvmrc`)
+- npm 10
+
+## Getting started
+
+```bash
+npm install
+npm run dev        # http://localhost:3000
+```
+
+Environment variables are added from TASK-003 onward. Copy `.env.example` to `.env.local` and fill in your own values. Never commit secrets.
+
+## Scripts
+
+| Script                            | What it does                                                              |
+| --------------------------------- | ------------------------------------------------------------------------- |
+| `npm run dev`                     | Start the development server                                              |
+| `npm run build` / `npm start`     | Production build and server                                               |
+| `npm run lint`                    | ESLint, fails on any warning                                              |
+| `npm run format` / `format:check` | Prettier                                                                  |
+| `npm run typecheck`               | Generate route types, then `tsc --noEmit`                                 |
+| `npm test` / `test:coverage`      | Vitest unit and API tests (coverage: 70 % overall, 90 % for `src/domain`) |
+| `npm run test:e2e`                | Playwright on a 360 px phone viewport, against the production build       |
+| `npm run check`                   | Everything CI runs except end-to-end tests                                |
+
+To run end-to-end tests with a Chromium you already have, set `PLAYWRIGHT_CHROMIUM_PATH` to its executable; otherwise run `npx playwright install chromium` once.
+
+A pre-commit hook (Husky + lint-staged) formats and lints staged files and type-checks the project.
+
+## Folder structure
+
+```
+app/            Next.js routes: (shop) pages, admin/, api/
+src/domain/     Pure business logic (no framework or database imports), fully unit-tested
+src/server/     Database, repositories, services, auth, AI, images, import, jobs
+src/shared/     Zod schemas and helpers used by the browser and the server
+src/ui/         Components and design tokens
+scripts/        Seed and remove demo data, admin setup, database backup and restore
+tests/          unit/, api/, e2e/
+docs/           Project documents
+```
+
+Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rules stop `src/domain` from importing framework, database or UI code, and stop `src/ui` from importing server code.
+
+## Definition of done (every task)
+
+1. Code meets the engineering standards in architecture §14.
+2. Lint, type-check, tests and production build pass, locally and in CI.
+3. New behaviour has tests that trace to FR / BR IDs.
+4. Checked at 360 px, with loading, empty and error states.
+5. No personal data in logs and no secrets in code.
+6. Docs updated when a decision changes.
+7. Committed with a conventional-commit message, e.g. `feat(cart): merge duplicate variants`.
