@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { Types } from "mongoose";
 import { beforeEach, describe, expect, it } from "vitest";
 
@@ -196,7 +198,7 @@ describe("removing demo data (FR-045, BR-039)", () => {
       orderNumber: "270101-0001",
       trackingToken: "a".repeat(22),
       customerId: new Types.ObjectId(),
-      idempotencyKey: "3f0c8f0e-7d0b-4c57-9f4e-0d6c2b8f1a11",
+      idempotencyKey: randomUUID(),
       customerSnapshot: { name: "Test", mobile: "+919876543210" },
       addressSnapshot: { deliveryAreaId: area._id, areaName: area.name, line: "1, Street", landmark: "Park" },
       lines,
