@@ -118,13 +118,9 @@ describe("staying signed in (BR-040, FR-048)", () => {
 
   it("refuses a missing, unknown or wrong-side token", async () => {
     const { refreshToken } = await signIn();
-    for (const attempt of [
-      refreshSession("CUSTOMER", undefined),
-      refreshSession("CUSTOMER", "unknown"),
-      refreshSession("ADMIN", refreshToken),
-    ]) {
-      await expect(attempt).rejects.toMatchObject(ENDED);
-    }
+    await expect(refreshSession("CUSTOMER", undefined)).rejects.toMatchObject(ENDED);
+    await expect(refreshSession("CUSTOMER", "unknown")).rejects.toMatchObject(ENDED);
+    await expect(refreshSession("ADMIN", refreshToken)).rejects.toMatchObject(ENDED);
     expect(await liveSessions()).toBe(1);
   });
 });
