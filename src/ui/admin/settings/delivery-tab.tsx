@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Pencil, Plus, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -26,6 +26,7 @@ import {
 } from "@/ui/components/dialog";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
+import { Spinner } from "@/ui/components/loading";
 import { Switch } from "@/ui/components/switch";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 import { cn } from "@/ui/lib/cn";
@@ -71,12 +72,21 @@ export function DeliveryTab({ settings, areas }: DeliveryTabProps) {
   const [editing, setEditing] = useState<DeliveryAreaRecord | "new">();
   const [removing, setRemoving] = useState<DeliveryAreaRecord>();
   const [busyId, setBusyId] = useState<string>();
+  // The switch moves at once, and back again if the change is refused.
+  const [, startSwitching] = useTransition();
+  const [switching, setSwitching] = useOptimistic<{ id: string; active: boolean } | null>(null);
   const [areaProblem, setAreaProblem] = useState<string>();
   const activeCount = areas.filter(({ active }) => active).length;
 
-  async function setActive(area: DeliveryAreaRecord, active: boolean) {
+  function setActive(area: DeliveryAreaRecord, active: boolean) {
     setAreaProblem(undefined);
-    setBusyId(area.id);
+    startSwitching(async () => {
+      setSwitching({ id: area.id, active });
+      await saveActive(area, active);
+    });
+  }
+
+  async function saveActive(area: DeliveryAreaRecord, active: boolean) {
     try {
       await callApi({
         area: "admin",
@@ -90,8 +100,6 @@ export function DeliveryTab({ settings, areas }: DeliveryTabProps) {
       if (!handleAdminSignInError(error)) {
         setAreaProblem(messageOf(error));
       }
-    } finally {
-      setBusyId(undefined);
     }
   }
 
@@ -239,11 +247,12 @@ export function DeliveryTab({ settings, areas }: DeliveryTabProps) {
                     </span>
                   </span>
                   <span className="flex shrink-0 items-center gap-1">
+                    {switching?.id === area.id ? <Spinner className="mr-1 text-brand-700" /> : null}
                     <Switch
-                      checked={area.active}
-                      disabled={busyId === area.id}
+                      checked={switching?.id === area.id ? switching.active : area.active}
+                      disabled={switching !== null || busyId === area.id}
                       onCheckedChange={(active) => {
-                        void setActive(area, active);
+                        setActive(area, active);
                       }}
                       aria-label={`Deliver to ${area.name}`}
                     />
@@ -316,14 +325,14 @@ export function DeliveryTab({ settings, areas }: DeliveryTabProps) {
             </DialogClose>
             <Button
               variant="danger"
-              disabled={removing === undefined || busyId === removing.id}
+              busy={removing !== undefined && busyId === removing.id}
               onClick={() => {
                 if (removing) {
                   void remove(removing);
                 }
               }}
             >
-              Delete area
+              {removing !== undefined && busyId === removing.id ? "Deleting…" : "Delete area"}
             </Button>
           </DialogFooter>
         </DialogContent>

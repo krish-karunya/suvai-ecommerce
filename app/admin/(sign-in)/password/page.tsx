@@ -2,9 +2,9 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { currentAdminChangingPassword } from "@/server/auth/current-admin";
+import { AdminPasswordSkeleton } from "@/ui/admin/page-skeletons";
 import { PasswordForm } from "@/ui/admin/password-form";
 import { SignOutButton } from "@/ui/admin/sign-out-button";
-import { Skeleton } from "@/ui/components/loading";
 
 import type { Metadata } from "next";
 
@@ -17,7 +17,7 @@ export default function AdminPasswordPage() {
   return (
     <>
       <h1 className="font-display text-h1">Set a new password</h1>
-      <Suspense fallback={<Skeleton className="h-80" />}>
+      <Suspense fallback={<AdminPasswordSkeleton />}>
         <PasswordChange />
       </Suspense>
     </>

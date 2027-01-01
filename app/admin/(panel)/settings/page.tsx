@@ -2,6 +2,7 @@ import { currentAdmin } from "@/server/auth/current-admin";
 import { listDeliveryAreas } from "@/server/services/delivery-areas";
 import { getAdminSettings } from "@/server/services/shop-settings";
 import { POLICY_DRAFTS } from "@/server/shop/policy-drafts";
+import { SettingsSkeleton } from "@/ui/admin/page-skeletons";
 import { SettingsScreen } from "@/ui/admin/settings/settings-screen";
 import { settingsTabOf } from "@/ui/admin/settings/tabs";
 
@@ -18,7 +19,7 @@ interface SettingsPageProps {
 /** A16 Settings (FR-020, FR-023 to FR-026, FR-043). */
 export default function SettingsPage({ searchParams }: SettingsPageProps) {
   return (
-    <AdminPage title="Settings">
+    <AdminPage title="Settings" loading={<SettingsSkeleton />}>
       <Settings searchParams={searchParams} />
     </AdminPage>
   );

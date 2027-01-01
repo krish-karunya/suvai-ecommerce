@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
 import { getShopInfo } from "@/server/shop/shop-info";
+import { FallbackOnError } from "@/ui/components/fallback-on-error";
 import { MAIN_CONTENT_ID } from "@/ui/components/skip-link";
 import { cn } from "@/ui/lib/cn";
 import { MobileHomeHeader, MobilePageHeader } from "@/ui/shop/mobile-header";
@@ -25,9 +26,11 @@ export function ShopPage({ title, backHref, action, className, children }: ShopP
       ) : (
         <MobilePageHeader title={title} backHref={backHref} action={action} />
       )}
-      <Suspense fallback={<ShopStatusBannerPlaceholder />}>
-        <StatusBanner />
-      </Suspense>
+      <FallbackOnError fallback={null}>
+        <Suspense fallback={<ShopStatusBannerPlaceholder />}>
+          <StatusBanner />
+        </Suspense>
+      </FallbackOnError>
       <main
         id={MAIN_CONTENT_ID}
         tabIndex={-1}

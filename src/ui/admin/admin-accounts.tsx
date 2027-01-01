@@ -2,8 +2,7 @@
 
 import { Plus } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useOptimistic, useState, useTransition } from "react";
 
 import {
   adminAccountSchema,
@@ -23,8 +22,11 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/ui/components/dialog";
+import { Spinner } from "@/ui/components/loading";
+import { Refreshing } from "@/ui/components/refreshing";
 import { Switch } from "@/ui/components/switch";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
+import { useRefresh } from "@/ui/lib/use-refresh";
 
 import { AddAdminPanel } from "./add-admin-panel";
 import { ADMIN_PASSWORD, handleAdminSignInError } from "./admin-session";
@@ -35,16 +37,25 @@ type Account = AdminAccount & { lastSignIn: string | null };
 
 /** The list, with switches, password resets and the form for a new admin (A17, FR-022). */
 export function AdminAccounts({ accounts }: { accounts: Account[] }) {
-  const router = useRouter();
+  const { refreshing, refresh } = useRefresh();
   const [adding, setAdding] = useState(false);
   const [problem, setProblem] = useState<string>();
-  const [busyId, setBusyId] = useState<string>();
+  // The switch moves at once, and back again if the change is refused.
+  const [, startSwitching] = useTransition();
+  const [switching, setSwitching] = useOptimistic<{ id: string; active: boolean } | null>(null);
   const [resetting, setResetting] = useState<Account>();
   const placesLeft = MAX_ADMINS - accounts.length;
 
-  async function setActive(account: Account, active: boolean) {
+  function setActive(account: Account, active: boolean) {
     setProblem(undefined);
-    setBusyId(account.id);
+    startSwitching(async () => {
+      setSwitching({ id: account.id, active });
+      await saveActive(account, active);
+      refresh();
+    });
+  }
+
+  async function saveActive(account: Account, active: boolean) {
     try {
       await callApi({
         area: "admin",
@@ -62,9 +73,6 @@ export function AdminAccounts({ accounts }: { accounts: Account[] }) {
             : messageOf(error),
         );
       }
-    } finally {
-      setBusyId(undefined);
-      router.refresh();
     }
   }
 
@@ -96,19 +104,18 @@ export function AdminAccounts({ accounts }: { accounts: Account[] }) {
             onClose={() => {
               setAdding(false);
             }}
-            onCreated={() => {
-              router.refresh();
-            }}
+            onCreated={refresh}
           />
         ) : null}
-        <div className="grid flex-1 gap-4 lg:grid-cols-2">
+        <Refreshing active={refreshing} className="grid flex-1 gap-4 lg:grid-cols-2">
           {accounts.map((account) => (
             <AccountCard
               key={account.id}
-              account={account}
-              busy={busyId === account.id}
+              account={switching?.id === account.id ? { ...account, active: switching.active } : account}
+              busy={switching !== null}
+              switching={switching?.id === account.id}
               onActiveChange={(active) => {
-                void setActive(account, active);
+                setActive(account, active);
               }}
               onReset={() => {
                 setResetting(account);
@@ -119,7 +126,7 @@ export function AdminAccounts({ accounts }: { accounts: Account[] }) {
             Passwords have at least 10 characters. After 5 wrong tries an account locks for 15 minutes.
             Sessions end after 12 hours without use.
           </p>
-        </div>
+        </Refreshing>
       </div>
 
       {resetting ? (
@@ -127,7 +134,7 @@ export function AdminAccounts({ accounts }: { accounts: Account[] }) {
           account={resetting}
           onClose={() => {
             setResetting(undefined);
-            router.refresh();
+            refresh();
           }}
         />
       ) : null}
@@ -138,11 +145,13 @@ export function AdminAccounts({ accounts }: { accounts: Account[] }) {
 interface AccountCardProps {
   account: Account;
   busy: boolean;
+  /** This is the account whose switch was just used. */
+  switching: boolean;
   onActiveChange: (active: boolean) => void;
   onReset: () => void;
 }
 
-function AccountCard({ account, busy, onActiveChange, onReset }: AccountCardProps) {
+function AccountCard({ account, busy, switching, onActiveChange, onReset }: AccountCardProps) {
   const { id, name, loginId, active, isYou, mustChangePassword, lastSignIn } = account;
   return (
     <section
@@ -161,6 +170,7 @@ function AccountCard({ account, busy, onActiveChange, onReset }: AccountCardProp
           <p className="text-label font-normal wrap-anywhere text-ink-600">Login ID: {loginId}</p>
         </div>
         <label className="flex shrink-0 items-center gap-2 pt-1.5 text-label font-bold">
+          {switching ? <Spinner className="text-brand-700" /> : null}
           <Switch
             checked={active}
             disabled={busy}
@@ -235,7 +245,7 @@ function ResetPasswordDialog({ account, onClose }: { account: Account; onClose: 
                 <Button variant="text">Cancel</Button>
               </DialogClose>
               <Button
-                disabled={busy}
+                busy={busy}
                 onClick={() => {
                   void reset();
                 }}

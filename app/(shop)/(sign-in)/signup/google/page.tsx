@@ -6,8 +6,8 @@ import { PENDING_COOKIE, readPendingSignUp } from "@/server/auth/google";
 import { maskEmail } from "@/shared/contact";
 import { safeReturnTo } from "@/shared/return-to";
 import { Button } from "@/ui/components/button";
-import { Skeleton } from "@/ui/components/loading";
 import { GoogleSignUpForm } from "@/ui/shop/google-sign-up-form";
+import { GoogleSignUpSkeleton } from "@/ui/shop/page-skeletons";
 
 import type { Metadata } from "next";
 
@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "One last step", robots: { index: fal
 /** C11 Finish Google sign-up (FR-047). Reached only from Google's callback (API-018). */
 export default function GoogleSignUpPage() {
   return (
-    <Suspense fallback={<Skeleton className="h-96" />}>
+    <Suspense fallback={<GoogleSignUpSkeleton />}>
       <PendingGoogleSignUp />
     </Suspense>
   );

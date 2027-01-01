@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 
-import { Skeleton } from "@/ui/components/loading";
+import { SignUpSkeleton } from "@/ui/shop/page-skeletons";
 import { SignUpForm } from "@/ui/shop/sign-up-form";
 
 import type { Metadata } from "next";
@@ -15,7 +15,7 @@ export default function SignUpPage() {
         <h1 className="font-display text-h1">Create your account</h1>
         <p className="mt-1 text-ink-600">Needed only when you place an order</p>
       </div>
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      <Suspense fallback={<SignUpSkeleton />}>
         <SignUpForm />
       </Suspense>
     </>

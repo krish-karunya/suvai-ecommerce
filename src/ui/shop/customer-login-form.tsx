@@ -10,13 +10,13 @@ import { loginSchema, meSchema, type Login, type LoginInput } from "@/shared/sch
 import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
-import { CheckingSignIn } from "@/ui/components/loading";
 import { MobileInput } from "@/ui/components/mobile-input";
 import { PasswordInput } from "@/ui/components/password-input";
 import { callApi, messageOf } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
 
 import { GoogleButton, googleProblemOf, OrDivider } from "./google-button";
+import { LogInSkeleton } from "./page-skeletons";
 import { CHANGE_PASSWORD_HREF, signInHref } from "./shop-nav";
 import { useReturnTo } from "./use-return-to";
 
@@ -51,7 +51,7 @@ export function CustomerLoginForm() {
   }
 
   if (checking) {
-    return <CheckingSignIn />;
+    return <LogInSkeleton label="Checking your sign-in…" />;
   }
 
   return (
@@ -78,7 +78,7 @@ export function CustomerLoginForm() {
         >
           Forgot password?
         </Link>
-        <Button type="submit" disabled={busy} className="w-full">
+        <Button type="submit" busy={busy} className="w-full">
           {busy ? "Logging in…" : "Log in"}
         </Button>
       </form>

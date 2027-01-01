@@ -39,7 +39,7 @@ export function SettingsPanel({ onSubmit, saving, dirty, problem, aside, childre
       <aside className="flex flex-col gap-3 xl:sticky xl:top-6">
         {aside}
         {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-        <Button type="submit" disabled={saving || !dirty}>
+        <Button type="submit" busy={saving} disabled={!dirty}>
           {saving ? "Saving…" : "Save changes"}
         </Button>
         <p className="text-center text-caption text-ink-600">

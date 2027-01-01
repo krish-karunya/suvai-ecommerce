@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from "react";
 
 import { getShopInfo, getTopCategories } from "@/server/shop/shop-info";
+import { FallbackOnError } from "@/ui/components/fallback-on-error";
 import { SkipLink } from "@/ui/components/skip-link";
 import { CategoryBar } from "@/ui/shop/category-bar";
 import { DesktopHeader } from "@/ui/shop/desktop-header";
@@ -20,18 +21,22 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
     <div className="flex min-h-dvh flex-col lg:text-body-lg">
       <SkipLink />
       <ShellSlot part="desktopHeader">
-        <Suspense fallback={<DesktopHeader shop={null} />}>
-          <ShopHeader />
-        </Suspense>
+        <FallbackOnError fallback={<DesktopHeader shop={null} />}>
+          <Suspense fallback={<DesktopHeader shop={null} loading />}>
+            <ShopHeader />
+          </Suspense>
+        </FallbackOnError>
       </ShellSlot>
       <ShellSlot part="categoryBar">
         <CategoryBar categories={categories} />
       </ShellSlot>
       {children}
       <FooterSlot>
-        <Suspense>
-          <ShopFooter categories={categories} />
-        </Suspense>
+        <FallbackOnError fallback={null}>
+          <Suspense fallback={<Footer shop={null} categories={categories} />}>
+            <ShopFooter categories={categories} />
+          </Suspense>
+        </FallbackOnError>
       </FooterSlot>
       <Suspense>
         <MobileDock />

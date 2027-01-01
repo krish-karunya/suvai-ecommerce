@@ -141,7 +141,7 @@ export function AreaDialog({ area, perArea, open, onOpenChange, onSaved }: AreaD
             <DialogClose asChild>
               <Button variant="text">Cancel</Button>
             </DialogClose>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" busy={isSubmitting}>
               {isSubmitting ? "Saving…" : area ? "Save area" : "Add area"}
             </Button>
           </DialogFooter>

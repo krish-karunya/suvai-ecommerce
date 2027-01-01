@@ -122,7 +122,7 @@ export function AddAdminPanel({ placesLeft, onClose, onCreated }: AddAdminPanelP
             )}
           </Field>
           {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-          <Button type="submit" disabled={isSubmitting}>
+          <Button type="submit" busy={isSubmitting}>
             {isSubmitting ? "Creating…" : "Create admin"}
           </Button>
           <p className="text-caption font-normal text-ink-600">

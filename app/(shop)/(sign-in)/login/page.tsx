@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
-import { Skeleton } from "@/ui/components/loading";
 import { CustomerLoginForm } from "@/ui/shop/customer-login-form";
+import { LogInSkeleton } from "@/ui/shop/page-skeletons";
 
 import type { Metadata } from "next";
 
@@ -15,7 +15,7 @@ export default function LoginPage() {
         <h1 className="font-display text-h1">Welcome back</h1>
         <p className="mt-1 text-ink-600">Log in to place your order</p>
       </div>
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <Suspense fallback={<LogInSkeleton />}>
         <CustomerLoginForm />
       </Suspense>
     </>

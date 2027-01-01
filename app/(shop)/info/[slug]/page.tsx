@@ -6,9 +6,9 @@ import { getInfoPage } from "@/server/shop/public-shop";
 import { formatShortDate } from "@/shared/dates";
 import { INFO_PAGES, type InfoPageSlug } from "@/shared/shop";
 import { Alert } from "@/ui/components/alert";
-import { Skeleton } from "@/ui/components/loading";
 import { Markdown } from "@/ui/components/markdown";
 import { InfoPageNav } from "@/ui/shop/info-page-nav";
+import { ArticleSkeleton } from "@/ui/shop/page-skeletons";
 
 import { ShopPage } from "../../_components/shop-page";
 
@@ -49,7 +49,7 @@ export default async function InfoPage({ params }: InfoPageProps) {
     <ShopPage title="Help & policies">
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[16rem_minmax(0,1fr)] lg:items-start lg:gap-8">
         <InfoPageNav current={slug} />
-        <Suspense fallback={<Skeleton className="h-96" />}>
+        <Suspense fallback={<ArticleSkeleton title={TITLES[slug]} />}>
           <InfoContent slug={slug} />
         </Suspense>
       </div>

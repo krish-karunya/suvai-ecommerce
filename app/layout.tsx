@@ -1,7 +1,9 @@
+import { Suspense, type ReactNode } from "react";
+
+import { NavigationProgress } from "@/ui/components/navigation-progress";
 import { fontVariables } from "@/ui/fonts";
 
 import type { Metadata, Viewport } from "next";
-import type { ReactNode } from "react";
 
 import "./globals.css";
 
@@ -21,7 +23,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="en" className={fontVariables}>
-      <body>{children}</body>
+      <body>
+        <Suspense>
+          <NavigationProgress />
+        </Suspense>
+        {children}
+      </body>
     </html>
   );
 }

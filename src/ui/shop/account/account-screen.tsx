@@ -2,7 +2,6 @@
 
 import { ChevronRight, X } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 import { formatMobile } from "@/shared/contact";
@@ -10,7 +9,9 @@ import type { Account, AreaOption } from "@/shared/schemas/account";
 import { Avatar } from "@/ui/components/avatar";
 import { Button } from "@/ui/components/button";
 import { Chip } from "@/ui/components/chip";
+import { Refreshing } from "@/ui/components/refreshing";
 import { cn } from "@/ui/lib/cn";
+import { useRefresh } from "@/ui/lib/use-refresh";
 
 import { logOutCustomer } from "../use-customer";
 import { AddressesPanel } from "./addresses-panel";
@@ -42,14 +43,14 @@ interface AccountScreenProps {
 
 /** C18 Account: Profile, Addresses and Security tabs, links and log out (FR-048, FR-049, FR-051). */
 export function AccountScreen({ account, googleEmail, areas, initialTab }: AccountScreenProps) {
-  const router = useRouter();
+  const { refreshing, refresh } = useRefresh();
   const [tab, setTab] = useState<AccountTab>(initialTab);
   const [flash, setFlash] = useState<string>();
   const [loggingOut, setLoggingOut] = useState(false);
 
   function changed(message: string) {
     setFlash(message);
-    router.refresh();
+    refresh();
   }
 
   return (
@@ -114,7 +115,7 @@ export function AccountScreen({ account, googleEmail, areas, initialTab }: Accou
           </div>
         )}
 
-        <div role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+        <Refreshing active={refreshing} role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
           {tab === "profile" ? (
             <ProfilePanel
               key={account.name}
@@ -127,7 +128,7 @@ export function AccountScreen({ account, googleEmail, areas, initialTab }: Accou
           ) : (
             <SecurityPanel account={account} onChanged={changed} />
           )}
-        </div>
+        </Refreshing>
 
         <nav aria-label="More" className="overflow-hidden rounded-lg bg-surface shadow-sm lg:hidden">
           <AccountLinks />
@@ -135,7 +136,7 @@ export function AccountScreen({ account, googleEmail, areas, initialTab }: Accou
         <Button
           variant="outline"
           className="lg:self-start"
-          disabled={loggingOut}
+          busy={loggingOut}
           onClick={() => {
             setLoggingOut(true);
             logOutCustomer().catch(() => {

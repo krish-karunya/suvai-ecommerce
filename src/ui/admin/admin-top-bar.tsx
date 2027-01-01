@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import type { ShopState } from "@/shared/shop";
 import { Dot } from "@/ui/components/chip";
+import { Skeleton } from "@/ui/components/loading";
 import { cn } from "@/ui/lib/cn";
 
 import { ADMIN_HOURS, ADMIN_ORDERS } from "./admin-nav";
@@ -19,13 +20,14 @@ interface AdminTopBarProps {
   title: string;
   /** Second line on laptops, normally today's date. */
   subtitle: ReactNode;
-  /** Null while it loads. */
+  /** Null while it loads, or when it couldn't be read. */
   shopState: ShopState | null;
+  loading?: boolean;
   newOrders: number;
 }
 
 /** White bar on top of every admin page: title, shop status and the new-order bell (DD-17). */
-export function AdminTopBar({ title, subtitle, shopState, newOrders }: AdminTopBarProps) {
+export function AdminTopBar({ title, subtitle, shopState, loading = false, newOrders }: AdminTopBarProps) {
   const chip = shopState === null ? null : SHOP_CHIP[shopState];
   return (
     <header className="sticky top-0 z-20 flex h-16 items-center gap-2.5 border-b border-line-200 bg-surface px-4 lg:gap-4 lg:px-8">
@@ -41,7 +43,14 @@ export function AdminTopBar({ title, subtitle, shopState, newOrders }: AdminTopB
         )}
       >
         <Dot />
-        {chip?.text ?? "Shop status"}
+        {loading ? (
+          <>
+            <Skeleton className="h-3 w-20 bg-line-300/60" />
+            <span className="sr-only">Shop status</span>
+          </>
+        ) : (
+          (chip?.text ?? "Shop status")
+        )}
         <span className="sr-only">, change in Settings</span>
       </Link>
       <Link

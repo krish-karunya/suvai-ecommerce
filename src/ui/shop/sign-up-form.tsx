@@ -11,13 +11,13 @@ import { Button } from "@/ui/components/button";
 import { Checkbox } from "@/ui/components/checkbox";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
-import { CheckingSignIn } from "@/ui/components/loading";
 import { MobileInput } from "@/ui/components/mobile-input";
 import { PasswordInput } from "@/ui/components/password-input";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
 
 import { GoogleButton, OrDivider } from "./google-button";
+import { SignUpSkeleton } from "./page-skeletons";
 import { signInHref } from "./shop-nav";
 import { useReturnTo } from "./use-return-to";
 
@@ -64,7 +64,7 @@ export function SignUpForm() {
   }
 
   if (checking) {
-    return <CheckingSignIn />;
+    return <SignUpSkeleton label="Checking your sign-in…" />;
   }
 
   return (
@@ -131,7 +131,7 @@ export function SignUpForm() {
           ) : null}
         </div>
         {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-        <Button type="submit" disabled={busy} className="w-full">
+        <Button type="submit" busy={busy} className="w-full">
           {busy ? "Creating your account…" : "Create account"}
         </Button>
       </form>

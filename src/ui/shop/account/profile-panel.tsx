@@ -75,7 +75,7 @@ export function ProfilePanel({ account, googleEmail, onChanged }: ProfilePanelPr
           {(control) => <Input {...control} value={formatMobile(account.mobile)} readOnly disabled />}
         </Field>
         {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-        <Button type="submit" className="self-start" disabled={isSubmitting || !isDirty}>
+        <Button type="submit" className="self-start" busy={isSubmitting} disabled={!isDirty}>
           {isSubmitting ? "Saving…" : "Save"}
         </Button>
       </form>

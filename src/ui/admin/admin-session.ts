@@ -4,6 +4,7 @@ import { z } from "zod";
 
 import { ApiError, callApi } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
+import { finishProgress, startProgress } from "@/ui/lib/progress";
 
 export const ADMIN_LOGIN = "/admin/login";
 export const ADMIN_PASSWORD = "/admin/password";
@@ -28,6 +29,7 @@ export function handleAdminSignInError(error: unknown): boolean {
 }
 
 export async function signOutAdmin(): Promise<void> {
+  startProgress();
   try {
     await callApi({
       area: "admin",
@@ -38,6 +40,7 @@ export async function signOutAdmin(): Promise<void> {
   } catch (error) {
     // An ended session is what we wanted. Anything else means the admin is still signed in.
     if (!handleAdminSignInError(error)) {
+      finishProgress();
       throw error;
     }
   }

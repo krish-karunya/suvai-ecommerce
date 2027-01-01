@@ -181,7 +181,7 @@ export function AddressesPanel({ addresses, areas, onChanged }: AddressesPanelPr
             </DialogClose>
             <Button
               variant="danger"
-              disabled={busy}
+              busy={busy}
               onClick={() => {
                 if (deleting) {
                   void remove(deleting);

@@ -103,7 +103,7 @@ export function PasswordForm({ hasPassword, isTemporary = false, page, onDone }:
         )}
       </Field>
       {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-      <Button type="submit" variant={isTemporary ? "primary" : "outline"} disabled={isSubmitting}>
+      <Button type="submit" variant={isTemporary ? "primary" : "outline"} busy={isSubmitting}>
         {isSubmitting ? "Saving…" : hasPassword ? "Change password" : "Set a password"}
       </Button>
     </form>

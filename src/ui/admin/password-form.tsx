@@ -27,11 +27,13 @@ const FIELDS = [
 /** Changes the admin's own password (FR-021, FR-022 AC-2). */
 export function PasswordForm({ isTemporary }: { isTemporary: boolean }) {
   const [problem, setProblem] = useState<string>();
+  const [done, setDone] = useState(false);
   const { register, handleSubmit, setError, formState } = useForm<ChangeAdminPassword>({
     resolver: zodResolver(changeAdminPasswordSchema),
     defaultValues: { currentPassword: "", newPassword: "", confirmPassword: "" },
   });
   const { errors, isSubmitting } = formState;
+  const busy = isSubmitting || done;
 
   async function save(values: ChangeAdminPassword) {
     setProblem(undefined);
@@ -43,6 +45,7 @@ export function PasswordForm({ isTemporary }: { isTemporary: boolean }) {
         body: values,
         response: okResponseSchema,
       });
+      setDone(true);
       openFresh("/admin");
     } catch (error) {
       if (handleAdminSignInError(error)) {
@@ -80,8 +83,8 @@ export function PasswordForm({ isTemporary }: { isTemporary: boolean }) {
         </Field>
       ))}
       {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-      <Button type="submit" disabled={isSubmitting} className="w-full">
-        {isSubmitting ? "Saving…" : "Save new password"}
+      <Button type="submit" busy={busy} className="w-full">
+        {busy ? "Saving…" : "Save new password"}
       </Button>
     </form>
   );

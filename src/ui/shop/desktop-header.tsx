@@ -4,6 +4,7 @@ import { Suspense } from "react";
 
 import { telHref, whatsappHref } from "@/shared/contact";
 import type { ShopInfo } from "@/shared/shop";
+import { Skeleton } from "@/ui/components/loading";
 import { SearchBar } from "@/ui/components/search-bar";
 import { Wordmark } from "@/ui/components/wordmark";
 
@@ -14,16 +15,21 @@ import { ShopStatusText } from "./shop-status-text";
 
 /**
  * Green status strip plus the white header row, from 1024 px (design system: DesktopHeader).
- * Without `shop` (while it loads) the strip has no status and the contact links wait.
+ * Without `shop` the strip has no status and the contact links wait: it is `loading`, or it
+ * couldn't be read.
  */
-export function DesktopHeader({ shop }: { shop: ShopInfo | null }) {
+export function DesktopHeader({ shop, loading = false }: { shop: ShopInfo | null; loading?: boolean }) {
   const phone = shop?.profile.phone ?? null;
   const whatsapp = shop?.profile.whatsapp ?? null;
   return (
     <>
       <div className="hidden bg-brand-700 text-caption font-semibold text-white on-dark lg:block">
         <div className="page-width flex min-h-9 items-center gap-6">
-          {shop ? <ShopStatusText shop={shop} /> : <span className="mr-auto" />}
+          {shop ? (
+            <ShopStatusText shop={shop} />
+          ) : (
+            <span className="mr-auto">{loading ? <Skeleton className="h-3 w-56 bg-white/25" /> : null}</span>
+          )}
           <span className="flex items-center gap-1.5">
             <Phone className="size-3.5" aria-hidden />
             <span>

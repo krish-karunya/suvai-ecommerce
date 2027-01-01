@@ -2,7 +2,8 @@ import { Suspense, type ReactNode } from "react";
 
 import { AdminPhoneBar } from "@/ui/admin/admin-phone-bar";
 import { AdminSidebar } from "@/ui/admin/admin-sidebar";
-import { Skeleton } from "@/ui/components/loading";
+import { SignedInAdminSkeleton } from "@/ui/admin/page-skeletons";
+import { FallbackOnError } from "@/ui/components/fallback-on-error";
 import { SkipLink } from "@/ui/components/skip-link";
 
 import { getAdminCounts } from "./_components/admin-counts";
@@ -18,9 +19,11 @@ export default async function AdminPanelLayout({ children }: Readonly<{ children
         <AdminSidebar
           counts={counts}
           account={
-            <Suspense fallback={<Skeleton className="h-11 bg-white/8" />}>
-              <SignedInAdmin />
-            </Suspense>
+            <FallbackOnError fallback={null}>
+              <Suspense fallback={<SignedInAdminSkeleton />}>
+                <SignedInAdmin />
+              </Suspense>
+            </FallbackOnError>
           }
         />
       </Suspense>

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { meSchema, type Me } from "@/shared/schemas/customer";
 import { ApiError, callApi } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
+import { finishProgress, startProgress } from "@/ui/lib/progress";
 
 /** Who is signed in. Pages are pre-built for everyone, so the browser asks (architecture §3). */
 export type CustomerState = { status: "loading" } | { status: "ready"; me: Me };
@@ -54,12 +55,14 @@ export function useCustomer(): CustomerState {
 
 /** Ends the session on this device (FR-048). The cart and meal plan stay. */
 export async function logOutCustomer(): Promise<void> {
+  startProgress();
   try {
     await callApi({ area: "shop", path: "/api/auth/logout", method: "POST", response: z.undefined() });
   } catch (error) {
     const isOver =
       error instanceof ApiError && (error.code === "SESSION_ENDED" || error.code === "UNAUTHENTICATED");
     if (!isOver) {
+      finishProgress();
       throw error;
     }
   }

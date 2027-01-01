@@ -4,6 +4,7 @@ import { Clock, TriangleAlert } from "lucide-react";
 
 import { splitStatusMessage, type ShopInfo, type ShopState } from "@/shared/shop";
 import { Dot } from "@/ui/components/chip";
+import { Skeleton } from "@/ui/components/loading";
 import { cn } from "@/ui/lib/cn";
 
 import { useLiveStatus } from "./use-live-status";
@@ -40,7 +41,11 @@ export function ShopStatusBanner({ shop }: { shop: Pick<ShopInfo, "opening" | "s
 
 /** Keeps the banner's height while the shop's state loads. */
 export function ShopStatusBannerPlaceholder() {
-  return <div aria-hidden className="min-h-9 bg-neutral-100 lg:hidden" />;
+  return (
+    <div aria-hidden className="flex min-h-9 items-center bg-neutral-100 px-4 md:px-8 lg:hidden">
+      <Skeleton className="h-3 w-56 bg-line-300/60" />
+    </div>
+  );
 }
 
 function StatusIcon({ state }: { state: ShopState }) {

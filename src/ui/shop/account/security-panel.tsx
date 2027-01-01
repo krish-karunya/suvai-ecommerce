@@ -106,7 +106,7 @@ function LogOutEverywhere() {
               <Button variant="text">Cancel</Button>
             </DialogClose>
             <Button
-              disabled={busy}
+              busy={busy}
               onClick={() => {
                 void logOutAll();
               }}
@@ -188,7 +188,7 @@ function DeleteAccount({ account }: { account: Account }) {
   }
 
   const canDelete =
-    confirmText === "DELETE" && (confirmsWithGoogle ? reauth.token !== null : password.length > 0) && !busy;
+    confirmText === "DELETE" && (confirmsWithGoogle ? reauth.token !== null : password.length > 0);
 
   return (
     <section aria-labelledby="delete-title" className={CARD}>
@@ -271,6 +271,7 @@ function DeleteAccount({ account }: { account: Account }) {
             </DialogClose>
             <Button
               variant="danger"
+              busy={busy}
               disabled={!canDelete}
               onClick={() => {
                 void remove();

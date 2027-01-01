@@ -99,10 +99,20 @@
 
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-rise-in: rise-in 200ms ease-out;
+  /* Slows down towards the end, which it never reaches: nobody knows how long a page takes. */
+  --animate-progress: progress 12s cubic-bezier(0.1, 0.7, 0.2, 1) 150ms both;
 
   @keyframes fade-in {
     from {
       opacity: 0;
+    }
+  }
+  @keyframes progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 0.95 1;
     }
   }
   @keyframes rise-in {

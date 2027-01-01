@@ -3,8 +3,8 @@ import { Suspense } from "react";
 import { currentCustomerChangingPassword } from "@/server/auth/current-customer";
 import { getAccount } from "@/server/services/customer-account";
 import { findSignedInCustomer } from "@/server/services/customer-auth";
-import { Skeleton } from "@/ui/components/loading";
 import { NewPassword } from "@/ui/shop/account/new-password";
+import { NewPasswordSkeleton } from "@/ui/shop/page-skeletons";
 
 import { ShopPage } from "../../_components/shop-page";
 
@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "New password", robots: { index: fals
 export default function PasswordPage() {
   return (
     <ShopPage title="New password" backHref="/account?tab=security">
-      <Suspense fallback={<Skeleton className="h-72" />}>
+      <Suspense fallback={<NewPasswordSkeleton />}>
         <PasswordContent />
       </Suspense>
     </ShopPage>

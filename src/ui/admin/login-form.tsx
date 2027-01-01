@@ -11,12 +11,12 @@ import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
-import { CheckingSignIn } from "@/ui/components/loading";
 import { PasswordInput } from "@/ui/components/password-input";
 import { ApiError, callApi, messageOf, refreshSignIn } from "@/ui/lib/api";
 import { openFresh } from "@/ui/lib/open-fresh";
 
 import { ADMIN_PASSWORD } from "./admin-session";
+import { AdminLoginSkeleton } from "./page-skeletons";
 
 /** The shared messages are written for customers; these are for the shop (A01). */
 function loginMessage(error: unknown): string {
@@ -79,7 +79,7 @@ export function LoginForm() {
   }
 
   if (resuming) {
-    return <CheckingSignIn />;
+    return <AdminLoginSkeleton label="Checking your sign-in…" />;
   }
 
   return (
@@ -107,7 +107,7 @@ export function LoginForm() {
         )}
       </Field>
       {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-      <Button type="submit" disabled={isSubmitting || isSubmitSuccessful} className="w-full">
+      <Button type="submit" busy={isSubmitting || isSubmitSuccessful} className="w-full">
         {isSubmitting || isSubmitSuccessful ? "Signing in…" : "Sign in"}
       </Button>
     </form>

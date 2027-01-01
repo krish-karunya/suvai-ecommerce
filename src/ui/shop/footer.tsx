@@ -4,30 +4,59 @@ import Link from "next/link";
 import { formatMobile, telHref, whatsappHref } from "@/shared/contact";
 import type { CategoryLink, ShopInfo } from "@/shared/shop";
 import { formatWeeklyHours } from "@/shared/shop-hours";
+import { Skeleton } from "@/ui/components/loading";
 import { Wordmark } from "@/ui/components/wordmark";
+import { cn } from "@/ui/lib/cn";
 
 import { ContactLink } from "./contact-link";
 import { categoryHref, INFO_LINKS } from "./shop-nav";
+
+import type { ReactNode } from "react";
 
 const ABOUT = "Your family grocery shop in Arni, now online. Pick a dish — we'll pack the groceries.";
 const FOOTER_CATEGORIES = 3;
 
 interface FooterProps {
-  shop: ShopInfo;
+  /** Null while it loads. */
+  shop: ShopInfo | null;
   categories: readonly CategoryLink[];
 }
 
+interface Contact {
+  phone: ReactNode;
+  address: ReactNode;
+  hours: ReactNode;
+  fssai: ReactNode;
+  grievance: ReactNode;
+}
+
+function contactOf({ profile, hours, compliance }: ShopInfo): Contact {
+  return {
+    phone: profile.phone ? formatMobile(profile.phone) : "+91 [SHOP PHONE]",
+    address: profile.address ?? "[SHOP ADDRESS], Arni",
+    hours: formatWeeklyHours(hours),
+    fssai: `FSSAI licence no. ${compliance.fssaiNumber ?? "[NUMBER]"}`,
+    grievance: `Grievance officer: ${compliance.grievanceOfficer.designation ?? "Owner"}`,
+  };
+}
+
+function Waiting({ className }: { className: string }) {
+  return <Skeleton className={cn("inline-block h-3 bg-white/14 align-middle", className)} />;
+}
+
+const LOADING: Contact = {
+  phone: <Waiting className="w-28" />,
+  address: <Waiting className="w-36" />,
+  hours: <Waiting className="w-52" />,
+  fssai: <Waiting className="w-40" />,
+  grievance: <Waiting className="w-36" />,
+};
+
 /** Shop details, policy links and the FSSAI number (FR-001 item 7, FR-019, FR-020). */
 export function Footer({ shop, categories }: FooterProps) {
-  const contact = {
-    phone: shop.profile.phone ? formatMobile(shop.profile.phone) : "+91 [SHOP PHONE]",
-    address: shop.profile.address ?? "[SHOP ADDRESS], Arni",
-    hours: formatWeeklyHours(shop.hours),
-    fssai: `FSSAI licence no. ${shop.compliance.fssaiNumber ?? "[NUMBER]"}`,
-    grievance: `Grievance officer: ${shop.compliance.grievanceOfficer.designation ?? "Owner"}`,
-  };
-  const call = shop.profile.phone && telHref(shop.profile.phone);
-  const whatsapp = shop.profile.whatsapp && whatsappHref(shop.profile.whatsapp);
+  const contact = shop ? contactOf(shop) : LOADING;
+  const call = shop?.profile.phone ? telHref(shop.profile.phone) : null;
+  const whatsapp = shop?.profile.whatsapp ? whatsappHref(shop.profile.whatsapp) : null;
 
   return (
     <footer className="bg-brand-900 text-white on-dark">

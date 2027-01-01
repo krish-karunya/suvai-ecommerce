@@ -4,9 +4,9 @@ import { currentCustomer } from "@/server/auth/current-customer";
 import { getAccount } from "@/server/services/customer-account";
 import { listActiveDeliveryAreas } from "@/server/shop/delivery-areas";
 import { maskEmail } from "@/shared/contact";
-import { Skeleton } from "@/ui/components/loading";
 import { AccountScreen } from "@/ui/shop/account/account-screen";
 import { accountTabOf } from "@/ui/shop/account/tabs";
+import { AccountSkeleton } from "@/ui/shop/page-skeletons";
 
 import { ShopPage } from "../_components/shop-page";
 
@@ -22,7 +22,7 @@ interface AccountPageProps {
 export default function AccountPage({ searchParams }: AccountPageProps) {
   return (
     <ShopPage title="Account">
-      <Suspense fallback={<Skeleton className="h-96" />}>
+      <Suspense fallback={<AccountSkeleton />}>
         <AccountContent searchParams={searchParams} />
       </Suspense>
     </ShopPage>

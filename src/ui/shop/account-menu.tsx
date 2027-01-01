@@ -6,6 +6,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
 import { Suspense } from "react";
 
+import { Skeleton } from "@/ui/components/loading";
 import { messageOf } from "@/ui/lib/api";
 
 import { loginHref } from "./shop-nav";
@@ -42,13 +43,37 @@ function LoginLinkTo({ variant, page }: Variant & { page: string }) {
   );
 }
 
+/**
+ * While the browser asks who is signed in, neither "Log in" nor a name: the wrong one would
+ * flash. It opens the account, which sends signed-out visitors to log in.
+ */
+function UnknownVisitor({ variant }: Variant) {
+  return (
+    <Link
+      href="/account"
+      aria-label="Your account"
+      className={
+        variant === "phone"
+          ? "ml-auto flex size-11 shrink-0 items-center justify-center"
+          : "flex min-h-11 items-center gap-2"
+      }
+    >
+      <CircleUserRound className="size-6" strokeWidth={1.75} aria-hidden />
+      {variant === "phone" ? null : <Skeleton className="h-3.5 w-12" />}
+    </Link>
+  );
+}
+
 /** "Log in", or the customer's first name with a menu (PRD Module K). */
 export function AccountMenu({ variant }: Variant) {
   const pathname = usePathname();
   const customer = useCustomer();
   const isPhone = variant === "phone";
 
-  if (customer.status === "loading" || !customer.me.signedIn) {
+  if (customer.status === "loading") {
+    return <UnknownVisitor variant={variant} />;
+  }
+  if (!customer.me.signedIn) {
     // The query is known only in the browser; pre-built pages start with the path alone.
     return (
       <Suspense fallback={<LoginLinkTo variant={variant} page={pathname} />}>

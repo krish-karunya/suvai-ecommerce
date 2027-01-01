@@ -161,7 +161,7 @@ export function GoogleSignUpForm({ name, returnTo }: Readonly<GoogleSignUpFormPr
         ) : null}
       </div>
       {problem === undefined ? null : <Alert tone="problem" title={problem} />}
-      <Button type="submit" disabled={busy} className="w-full">
+      <Button type="submit" busy={busy} className="w-full">
         {busy ? "Signing you in…" : linking ? "Link Google and continue" : "Continue"}
       </Button>
       <Button asChild variant="text" className="self-center">

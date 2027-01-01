@@ -198,7 +198,7 @@ export function AddressDialog({ address, areas, isFirst, open, onOpenChange, onS
             <DialogClose asChild>
               <Button variant="text">Cancel</Button>
             </DialogClose>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" busy={isSubmitting}>
               {isSubmitting ? "Saving…" : "Save address"}
             </Button>
           </DialogFooter>

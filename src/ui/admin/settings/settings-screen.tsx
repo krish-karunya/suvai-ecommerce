@@ -1,7 +1,6 @@
 "use client";
 
 import { X } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatClock } from "@/shared/dates";
@@ -16,8 +15,10 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/ui/components/dialog";
+import { Refreshing } from "@/ui/components/refreshing";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 import { cn } from "@/ui/lib/cn";
+import { useRefresh } from "@/ui/lib/use-refresh";
 
 import { handleAdminSignInError } from "../admin-session";
 import { DataTab } from "./data-tab";
@@ -45,7 +46,7 @@ interface SettingsScreenProps {
  * after every save, and a new version remounts the forms with what was saved.
  */
 export function SettingsScreen({ settings, areas, adminName, initialTab, drafts }: SettingsScreenProps) {
-  const router = useRouter();
+  const { refreshing, refresh } = useRefresh();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   const [flash, setFlash] = useState<string>();
   const [conflict, setConflict] = useState(false);
@@ -80,9 +81,9 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
   const changed = useCallback(
     (message: string) => {
       setFlash(`${message} · change logged by ${adminName} at ${formatClock(new Date())}`);
-      router.refresh();
+      refresh();
     },
-    [adminName, router],
+    [adminName, refresh],
   );
 
   const actions = useMemo<SettingsActions>(
@@ -159,7 +160,7 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
               onClick={() => {
                 dirty.current = false;
                 setConflict(false);
-                router.refresh();
+                refresh();
               }}
             >
               Load their changes
@@ -201,7 +202,12 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
           </div>
         </nav>
 
-        <div role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${tab}`}>
+        <Refreshing
+          active={refreshing}
+          role="tabpanel"
+          id="settings-panel"
+          aria-labelledby={`settings-tab-${tab}`}
+        >
           <Panel
             key={`${tab}-${String(settings.version)}`}
             tab={tab}
@@ -209,7 +215,7 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
             areas={areas}
             drafts={drafts}
           />
-        </div>
+        </Refreshing>
       </div>
 
       <Dialog

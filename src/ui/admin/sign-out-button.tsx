@@ -12,6 +12,7 @@ export function SignOutButton({ children = "Sign out", ...props }: ComponentProp
     <button
       type="button"
       disabled={busy}
+      aria-busy={busy}
       onClick={() => {
         setBusy(true);
         signOutAdmin().catch((error: unknown) => {
@@ -21,7 +22,7 @@ export function SignOutButton({ children = "Sign out", ...props }: ComponentProp
       }}
       {...props}
     >
-      {children}
+      {busy ? "Signing out…" : children}
     </button>
   );
 }

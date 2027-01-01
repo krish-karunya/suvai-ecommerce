@@ -100,6 +100,7 @@ The demo shop is written in `scripts/demo` and every record carries `isDemo: tru
 
 The SUVAI tokens (colours, type styles, radii, shadows, breakpoints) live in `app/globals.css`. Tailwind's default colours and type sizes are switched off, so only approved values work, e.g. `bg-brand-700`, `text-h2`, `rounded-lg`. Base controls in `src/ui/components` follow the shadcn/ui pattern on Radix primitives.
 
+- Loading: give each `<Suspense>` a skeleton with the shape of the real content (`page-skeletons.tsx` in `src/ui/shop` and `src/ui/admin`), so nothing jumps. Use `<Button busy>` while a button works, `useRefresh()` with `<Refreshing>` after a change, and `openFresh()` for a full page load. `error.tsx` shows a Retry when a page can't be read.
 - Customer pages wrap their content in `ShopPage` (phone header, shop status). Which pages show the bottom navigation, cart bar, category bar and footer is set in one table: `src/ui/shop/shell-rules.ts`.
 - Admin pages wrap their content in `AdminPage` (title bar) inside `app/admin/(panel)`.
 

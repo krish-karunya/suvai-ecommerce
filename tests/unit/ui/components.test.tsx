@@ -24,6 +24,24 @@ describe("CartBar", () => {
   });
 });
 
+describe("Button", () => {
+  it("keeps its colours and shows a spinner while it is busy, and can't be used twice", () => {
+    const html = renderToStaticMarkup(<Button busy>Saving…</Button>);
+    expect(html).toContain('disabled=""');
+    expect(html).toContain('aria-busy="true"');
+    expect(html).toContain("animate-spin");
+    expect(html).toContain("bg-brand-700");
+    expect(html).not.toContain("disabled:bg-line-200");
+  });
+
+  it("turns grey when it can't be used for another reason", () => {
+    const html = renderToStaticMarkup(<Button disabled>Save</Button>);
+    expect(html).toContain("disabled:bg-line-200");
+    expect(html).not.toContain("aria-busy");
+    expect(html).not.toContain("animate-spin");
+  });
+});
+
 describe("CountBadge", () => {
   it("is hidden at zero and capped at 99+", () => {
     expect(renderToStaticMarkup(<CountBadge count={0} />)).toBe("");

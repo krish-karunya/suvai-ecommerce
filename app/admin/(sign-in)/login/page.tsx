@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 
 import { LoginForm } from "@/ui/admin/login-form";
-import { Skeleton } from "@/ui/components/loading";
+import { AdminLoginSkeleton } from "@/ui/admin/page-skeletons";
 
 import type { Metadata } from "next";
 
@@ -15,7 +15,7 @@ export default function AdminLoginPage() {
         <h1 className="font-display text-h1 lg:text-display-lg">Sign in</h1>
         <p className="mt-1 text-ink-600">For the shop owner and family only</p>
       </div>
-      <Suspense fallback={<Skeleton className="h-64" />}>
+      <Suspense fallback={<AdminLoginSkeleton />}>
         <LoginForm />
       </Suspense>
       <div className="text-center text-ink-600">
