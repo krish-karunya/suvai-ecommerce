@@ -25,6 +25,8 @@ async function move(page: Page, name: string, key: "ArrowUp" | "ArrowDown", to: 
   await page.getByRole("button", { name: `Move ${name}` }).focus();
   await page.keyboard.press("Space");
   await expect(announcer).toContainText(`Picked up ${name}`);
+  // The list measures its rows just after the pick-up; a key faster than any person misses them.
+  await page.waitForTimeout(300);
   await page.keyboard.press(key);
   await expect(announcer).toContainText(`${name} moved to ${to}`);
   await page.keyboard.press("Space");
