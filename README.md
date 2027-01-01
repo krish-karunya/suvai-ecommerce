@@ -77,6 +77,7 @@ Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rul
 - Every endpoint is wrapped in `route()` (`src/server/http/route.ts`): request ID, origin check, rate limit, Zod validation, standard errors and one log line.
 - Expected failures are thrown as `AppError` with a code from `src/shared/errors.ts`. Anything else is logged and shown as a general message.
 - The 18 collections are in `src/server/db/models`. Use `inTransaction()` when several writes belong together.
+- `next.config.ts` sends the security headers with every page. Browsers may load and send only to this site, so add an address to the Content-Security-Policy when a task needs another one.
 - Log IDs, codes and counts only. Errors go in as `{ err }`, which removes the values they quote.
 
 ## Sign-in
