@@ -113,9 +113,10 @@ describe("API-050 and API-051: listing and adding (FR-027)", () => {
       { name: "Drumstick", categoryId, active: false },
     ]);
     const dishCategoryIds = [new Types.ObjectId(southIndian!.id)];
+    // Stored straight away: a real dish needs a recipe and meals, which don't matter here.
     await DishModel.collection.insertMany([
-      { name: "Idli", status: "PUBLISHED", dishCategoryIds },
-      { name: "Pongal", status: "DRAFT", dishCategoryIds },
+      { name: "Idli", nameLower: "idli", slug: "idli", status: "PUBLISHED", dishCategoryIds },
+      { name: "Pongal", nameLower: "pongal", slug: "pongal", status: "DRAFT", dishCategoryIds },
     ]);
     expect((await list("PRODUCT"))[0]?.items).toEqual({ active: 2, inactive: 1 });
     expect((await list("DISH"))[0]?.items).toEqual({ active: 1, inactive: 1 });
@@ -187,6 +188,8 @@ describe("API-053: deleting a category (FR-027 AC-1, DEC-77)", () => {
     const { category: kerala } = await add({ type: "DISH", name: "Kerala" });
     await DishModel.collection.insertOne({
       name: "Avial",
+      nameLower: "avial",
+      slug: "avial",
       status: "HIDDEN",
       dishCategoryIds: [new Types.ObjectId(kerala!.id)],
     });
