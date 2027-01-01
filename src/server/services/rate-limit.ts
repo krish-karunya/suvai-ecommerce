@@ -13,7 +13,10 @@ const HOUR = 60 * MINUTE;
 /** Limits per visitor address (API §1.8, P-48, NFR-007). */
 export const RATE_LIMITS = {
   signIn: { limit: 20, windowSeconds: QUARTER_HOUR },
+  /** New accounts. Refused sign-ups don't count; see `limitSuccesses`. */
   signUp: { limit: 5, windowSeconds: HOUR },
+  /** Every sign-up sent, so that refused ones can't be repeated without end. */
+  signUpAttempt: { limit: 20, windowSeconds: QUARTER_HOUR },
   refresh: { limit: 60, windowSeconds: QUARTER_HOUR },
   adminSignIn: { limit: 20, windowSeconds: QUARTER_HOUR },
   placeOrder: { limit: 10, windowSeconds: HOUR },
@@ -48,7 +51,33 @@ export async function enforceRateLimit(name: RateLimitName, request: Request): P
 
   if (count > limit) {
     const retryAfterSeconds = Math.max(1, Math.ceil((expiresAt.getTime() - now.getTime()) / 1000));
-    throw new AppError("RATE_LIMITED", { retryAfterSeconds });
+    const minutes = Math.ceil(retryAfterSeconds / MINUTE);
+    throw new AppError("RATE_LIMITED", {
+      message: `Too many attempts. Please try again in ${minutes} ${minutes === 1 ? "minute" : "minutes"}`,
+      retryAfterSeconds,
+    });
+  }
+}
+
+/**
+ * Runs `work` under a limit that counts only what succeeds. The place is taken before the
+ * work, so requests arriving together can't slip past the limit, and given back when the
+ * work is refused.
+ */
+export async function limitSuccesses<Result>(
+  name: RateLimitName,
+  request: Request,
+  work: () => Promise<Result>,
+): Promise<Result> {
+  await enforceRateLimit(name, request);
+  try {
+    return await work();
+  } catch (error) {
+    if (error instanceof AppError) {
+      const key = rateLimitKey(name, clientAddress(request));
+      await RateLimitModel.updateOne({ key, count: { $gt: 0 } }, { $inc: { count: -1 } });
+    }
+    throw error;
   }
 }
 

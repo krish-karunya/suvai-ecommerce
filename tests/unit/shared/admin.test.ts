@@ -37,7 +37,20 @@ describe("safeReturnTo", () => {
 
   it("accepts every page of the shop when the area is the whole site", () => {
     expect(safeReturnTo("/checkout", "/")).toBe("/checkout");
-    expect(safeReturnTo("//evil.example", "/")).toBe("/");
+    expect(safeReturnTo("/search?q=tom//dal", "/")).toBe("/search?q=tom//dal");
+  });
+
+  it.each([
+    "//evil.example",
+    "/\\evil.example",
+    "/.//evil.example",
+    "/./\\evil.example",
+    "/%2e//evil.example",
+    "/shop/..//evil.example/login",
+    "/\t/evil.example",
+    "https://evil.example",
+  ])("never leaves the shop for %j", (value) => {
+    expect(safeReturnTo(value, "/")).toBe("/");
   });
 });
 

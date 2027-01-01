@@ -99,12 +99,36 @@ describe("API-012: sign up (FR-046)", () => {
     for (let count = 0; count < 5; count += 1) {
       await new Browser().call(signUp, "POST", { ...details, mobile: `987654321${count}` });
     }
-    const { status, response } = await new Browser().call(signUp, "POST", {
+    const { status, body, response } = await new Browser().call(signUp, "POST", {
       ...details,
       mobile: "9876543219",
     });
     expect(status).toBe(429);
     expect(response.headers.get("Retry-After")).toBe("3600");
+    expect(errorOf(body).message).toBe("Too many attempts. Please try again in 60 minutes");
+  });
+
+  it("doesn't count refused sign-ups towards the 5", async () => {
+    await phone.call(signUp, "POST", details);
+    const common = { password: "password1", confirmPassword: "password1" };
+    for (let count = 0; count < 3; count += 1) {
+      expect((await phone.call(signUp, "POST", details)).status).toBe(409);
+      expect((await phone.call(signUp, "POST", { ...details, ...common })).status).toBe(400);
+    }
+    for (let count = 1; count < 5; count += 1) {
+      const next = await phone.call(signUp, "POST", { ...details, mobile: `987654321${count}` });
+      expect(next.status).toBe(201);
+    }
+    expect((await phone.call(signUp, "POST", { ...details, mobile: "9876543219" })).status).toBe(429);
+  });
+
+  it("stops refused sign-ups after 20 in 15 minutes", async () => {
+    for (let count = 0; count < 20; count += 1) {
+      expect((await phone.call(signUp, "POST", { ...details, acceptTerms: false })).status).toBe(400);
+    }
+    const { status, response } = await phone.call(signUp, "POST", details);
+    expect(status).toBe(429);
+    expect(response.headers.get("Retry-After")).toBe("900");
   });
 });
 
@@ -185,9 +209,21 @@ describe("API-014 to API-016: staying signed in", () => {
     expect(await whoAmI(phone)).toMatchObject({ signedIn: true });
   });
 
-  it("treats a made-up token as signed out", async () => {
-    phone.setCookie(ACCESS, "nonsense");
-    expect(await whoAmI(phone)).toEqual({ signedIn: false });
+  it("renews a token that no longer works while the session is good", async () => {
+    phone.setCookie(ACCESS, "signed-with-a-retired-key");
+    const refused = await phone.call(me, "GET");
+    expect([refused.status, codeOf(refused.body)]).toEqual([401, "UNAUTHENTICATED"]);
+    expect((await phone.call(refresh, "POST")).status).toBe(200);
+    expect(await whoAmI(phone)).toMatchObject({ signedIn: true });
+  });
+
+  it("treats a made-up token without a session as signed out", async () => {
+    const stranger = new Browser();
+    stranger.setCookie(ACCESS, "nonsense");
+    expect((await stranger.call(me, "GET")).status).toBe(401);
+    expect(codeOf((await stranger.call(refresh, "POST")).body)).toBe("SESSION_ENDED");
+    expect(stranger.cookieNames).toEqual([]);
+    expect(await whoAmI(stranger)).toEqual({ signedIn: false });
   });
 
   it("removes the cookies once the session was ended elsewhere", async () => {

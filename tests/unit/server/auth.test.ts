@@ -115,6 +115,19 @@ describe("changing the signing key", () => {
     expect((await after.checkAccessToken(newToken, "CUSTOMER")).status).toBe("VALID");
     expect((await after.checkAccessToken(oldToken, "CUSTOMER")).status).toBe("INVALID");
   });
+
+  it("asks a returning customer's browser to refresh, instead of showing them logged out", async () => {
+    const old = { kid: "old", secret: "o".repeat(43) };
+    const fresh = { kid: "new", secret: "n".repeat(43) };
+    const oldToken = await (await serverWith([old])).signAccessToken(customer);
+
+    await serverWith([fresh]);
+    const { optionalCustomer } = await import("@/server/auth/guards");
+    const visit = (cookie: string) =>
+      optionalCustomer(new Request("http://localhost", { headers: { cookie } }));
+    await expect(visit(`__Host-suvai_at=${oldToken}`)).rejects.toMatchObject({ code: "UNAUTHENTICATED" });
+    await expect(visit("other=1")).resolves.toBeNull();
+  });
 });
 
 describe("refresh tokens", () => {

@@ -68,7 +68,7 @@ export const ERROR_CATALOGUE = {
   FILE_INVALID: { status: 400, message: "Upload a .xlsx or .csv file up to 5 MB" },
   ADMIN_LIMIT: { status: 422, message: "Up to 5 admins" },
   LAST_ADMIN: { status: 422, message: "At least one active admin is required" },
-  RATE_LIMITED: { status: 429, message: "Too many attempts. Please wait a few minutes" },
+  RATE_LIMITED: { status: 429 },
   INTERNAL: { status: 500, message: "Something went wrong. Please try again" },
 } as const satisfies Record<string, { status: number; message?: string }>;
 
