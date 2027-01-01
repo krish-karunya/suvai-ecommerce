@@ -48,6 +48,12 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
+      - name: Keep the test database program between runs
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: mongodb-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
       - name: Unit and API tests with coverage
         run: npm run test:coverage
 

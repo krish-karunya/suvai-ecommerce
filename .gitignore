@@ -51,3 +51,6 @@ next-env.d.ts
 
 # secret scan report (CI)
 results.sarif
+
+# database backups hold personal data
+/backups/

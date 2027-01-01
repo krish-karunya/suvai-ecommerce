@@ -33,6 +33,12 @@ export default defineConfig({
           url: baseURL,
           reuseExistingServer: !isCI,
           timeout: 120_000,
+          // Stand-in settings, unless real ones are given. No test needs the database yet.
+          env: {
+            MONGODB_URI: process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/suvai_e2e",
+            SITE_URL: baseURL,
+            RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT ?? "e2e-only-salt-e2e-only-salt-e2e-only",
+          },
         },
       }),
 });

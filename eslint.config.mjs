@@ -95,6 +95,13 @@ export default defineConfig([
     },
   },
 
+  // Mongoose types its plain option objects ({ type: String, … }) as classes, but literals are its
+  // documented way to write a schema.
+  {
+    files: ["src/server/db/**/*.ts", "tests/api/**/*.ts"],
+    rules: { "@typescript-eslint/no-unsafe-class-instance-assignment": "off" },
+  },
+
   // Tests may log while debugging and use non-null assertions on fixtures.
   {
     files: ["tests/**/*.{ts,tsx}", "**/*.test.{ts,tsx}"],

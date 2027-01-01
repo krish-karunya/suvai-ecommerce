@@ -15,12 +15,17 @@ Next.js (App Router) · TypeScript (strict) · Tailwind CSS + shadcn/ui · Zod �
 
 ## Getting started
 
+1. Create a free MongoDB Atlas cluster named `suvai-dev`. In Atlas, add a database user and allow your own IP address.
+2. Copy `.env.example` to `.env.local` and fill in the values. Never commit `.env.local` or paste its contents in a chat.
+3. Run:
+
 ```bash
 npm install
-npm run dev        # http://localhost:3000
+npm run db:indexes   # creates the collections and indexes
+npm run dev          # http://localhost:3000
 ```
 
-Environment variables are added from TASK-003 onward. Copy `.env.example` to `.env.local` and fill in your own values. Never commit secrets.
+If a setting is missing or wrong, the server says which one and answers no requests.
 
 ## Scripts
 
@@ -32,8 +37,14 @@ Environment variables are added from TASK-003 onward. Copy `.env.example` to `.e
 | `npm run format` / `format:check` | Prettier                                                                  |
 | `npm run typecheck`               | Generate route types, then `tsc --noEmit`                                 |
 | `npm test` / `test:coverage`      | Vitest unit and API tests (coverage: 70 % overall, 90 % for `src/domain`) |
+| `npm run test:unit`               | Only the quick tests that need no database                                |
 | `npm run test:e2e`                | Playwright on a 360 px phone viewport, against the production build       |
+| `npm run db:indexes`              | Create the collections and bring their indexes up to date                 |
+| `npm run db:backup`               | Save the database to `backups/` (personal data: keep it private)          |
+| `npm run db:restore`              | `-- <file> --target <database>`: replace a database with a backup         |
 | `npm run check`                   | Everything CI runs except end-to-end tests                                |
+
+The API tests start a temporary MongoDB. The first run downloads it (about 100 MB); no Atlas data is touched. Backups need the free [MongoDB Database Tools](https://www.mongodb.com/try/download/database-tools).
 
 To run end-to-end tests with a Chromium you already have, set `PLAYWRIGHT_CHROMIUM_PATH` to its executable; otherwise run `npx playwright install chromium` once.
 
@@ -53,6 +64,13 @@ docs/           Project documents
 ```
 
 Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rules stop `src/domain` from importing framework, database or UI code, and stop `src/ui` from importing server code.
+
+## Server
+
+- Every endpoint is wrapped in `route()` (`src/server/http/route.ts`): request ID, origin check, rate limit, Zod validation, standard errors and one log line.
+- Expected failures are thrown as `AppError` with a code from `src/shared/errors.ts`. Anything else is logged and shown as a general message.
+- The 18 collections are in `src/server/db/models`. Use `inTransaction()` when several writes belong together.
+- Log IDs, codes and counts only. Errors go in as `{ err }`, which removes the values they quote.
 
 ## Design system
 
