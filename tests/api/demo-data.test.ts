@@ -7,6 +7,7 @@ import { mergeNeeds } from "@/domain/merge";
 import { choosePack, type PackOption } from "@/domain/pack-choice";
 import { scaleAmount } from "@/domain/scaling";
 import type { IngredientUnits } from "@/domain/units";
+import { isCorrectPassword } from "@/server/auth/passwords";
 import {
   ALL_MODELS,
   AuditLogModel,
@@ -172,6 +173,16 @@ it("loads nothing when a part clashes with a real record", async () => {
   await expect(seedDemoData()).rejects.toThrow();
   expect(await countRecords()).toBe(1);
   expect(await ShopSettingsModel.countDocuments()).toBe(0);
+});
+
+it("adds two customers who can log in with the password it returns", async () => {
+  const { customerPassword } = await seedDemoData();
+  const customers = await CustomerModel.find({ isDemo: true }).select("+passwordHash").lean();
+  expect(customers).toHaveLength(2);
+  for (const { passwordHash, addresses } of customers) {
+    expect(await isCorrectPassword(passwordHash!, customerPassword)).toBe(true);
+    expect(await DeliveryAreaModel.exists({ _id: addresses[0]!.deliveryAreaId })).not.toBeNull();
+  }
 });
 
 describe("removing demo data (FR-045, BR-039)", () => {

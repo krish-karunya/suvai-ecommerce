@@ -19,3 +19,13 @@ export function Spinner({ className }: { className?: string }) {
     />
   );
 }
+
+/** Shown while the browser finds out whether an earlier sign-in still works. */
+export function CheckingSignIn() {
+  return (
+    <div role="status" className="flex items-center gap-3 py-6 text-ink-600">
+      <Spinner />
+      Checking your sign-in…
+    </div>
+  );
+}

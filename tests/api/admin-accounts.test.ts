@@ -14,55 +14,16 @@ import { resetAdminPassword } from "@/server/services/admin-accounts";
 import { adminListSchema, type AdminAccount } from "@/shared/schemas/admin";
 import { errorBodySchema } from "@/shared/schemas/error";
 
+import { Browser, codeOf, SITE, type Endpoint } from "./browser";
 import { setUpTestDatabase } from "./database";
 
 setUpTestDatabase("admins");
 
-const SITE = "http://localhost:3000";
 const PASSWORD = "sundal-and-murukku";
 const passwordHash = await hashPassword(PASSWORD);
 
-type Endpoint = (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>;
-
-/** A browser that keeps its cookies. */
-class Browser {
-  private readonly cookies = new Map<string, string>();
-
-  async call(
-    endpoint: Endpoint,
-    method: "GET" | "POST" | "PATCH",
-    body?: unknown,
-    params: Record<string, string> = {},
-  ): Promise<{ status: number; body: unknown; response: Response }> {
-    const cookie = [...this.cookies].map(([name, value]) => `${name}=${value}`).join("; ");
-    const request = new Request(`${SITE}/api/test`, {
-      method,
-      headers: { cookie, origin: SITE, "content-type": "application/json" },
-      ...(body !== undefined && { body: JSON.stringify(body) }),
-    });
-    const response = await endpoint(request, { params: Promise.resolve(params) });
-    for (const line of response.headers.getSetCookie()) {
-      const [, name, value] = /^([^=]+)=([^;]*)/.exec(line)!;
-      if (value === "") {
-        this.cookies.delete(name!);
-      } else {
-        this.cookies.set(name!, value!);
-      }
-    }
-    const text = await response.text();
-    return { status: response.status, body: text === "" ? null : JSON.parse(text), response };
-  }
-
-  get cookieNames(): string[] {
-    return [...this.cookies.keys()];
-  }
-
-  async signIn(loginId: string, password = PASSWORD) {
-    return this.call(login, "POST", { loginId, password });
-  }
-}
-
-const codeOf = (body: unknown) => errorBodySchema.parse(body).error.code;
+const signIn = (browser: Browser, loginId: string, password = PASSWORD) =>
+  browser.call(login, "POST", { loginId, password });
 
 let owner: Browser;
 let ownerId: string;
@@ -83,7 +44,7 @@ beforeEach(async () => {
   ownerId = await createAccount("owner");
   familyId = await createAccount("family");
   owner = new Browser();
-  await owner.signIn("owner");
+  await signIn(owner, "owner");
 });
 
 async function accounts(browser = owner): Promise<AdminAccount[]> {
@@ -93,7 +54,7 @@ async function accounts(browser = owner): Promise<AdminAccount[]> {
 describe("API-035 to API-038: signing in and out (FR-021)", () => {
   it("signs in with the login ID in any mix of capitals, and remembers when", async () => {
     const browser = new Browser();
-    const { status, body, response } = await browser.signIn(" Family ");
+    const { status, body, response } = await signIn(browser, " Family ");
     expect(status).toBe(200);
     expect(body).toEqual({
       admin: { id: familyId, name: "family", loginId: "family", mustChangePassword: false },
@@ -106,25 +67,25 @@ describe("API-035 to API-038: signing in and out (FR-021)", () => {
   });
 
   it("gives the same answer for an unknown login ID and a wrong password", async () => {
-    const unknown = errorBodySchema.parse((await new Browser().signIn("nobody")).body).error;
-    const wrong = errorBodySchema.parse((await new Browser().signIn("owner", "wrong")).body).error;
+    const unknown = errorBodySchema.parse((await signIn(new Browser(), "nobody")).body).error;
+    const wrong = errorBodySchema.parse((await signIn(new Browser(), "owner", "wrong")).body).error;
     expect({ ...unknown, requestId: "" }).toEqual({ ...wrong, requestId: "" });
     expect(wrong.code).toBe("INVALID_CREDENTIALS");
   });
 
   it("AC-1: locks the account after 5 wrong passwords", async () => {
     for (let count = 0; count < 5; count += 1) {
-      await new Browser().signIn("family", "wrong");
+      await signIn(new Browser(), "family", "wrong");
     }
-    const { status, body } = await new Browser().signIn("family");
+    const { status, body } = await signIn(new Browser(), "family");
     expect(status).toBe(423);
     expect(errorBodySchema.parse(body).error.message).toMatch(/^Account locked\. Try again after \d/);
   });
 
   it("says that an account is disabled only to someone with its password", async () => {
     await AdminUserModel.updateOne({ _id: familyId }, { active: false });
-    expect(codeOf((await new Browser().signIn("family")).body)).toBe("ACCOUNT_DISABLED");
-    expect(codeOf((await new Browser().signIn("family", "wrong")).body)).toBe("INVALID_CREDENTIALS");
+    expect(codeOf((await signIn(new Browser(), "family")).body)).toBe("ACCOUNT_DISABLED");
+    expect(codeOf((await signIn(new Browser(), "family", "wrong")).body)).toBe("INVALID_CREDENTIALS");
     expect(await AuthSessionModel.countDocuments({ accountId: familyId })).toBe(0);
   });
 
@@ -141,7 +102,7 @@ describe("API-035 to API-038: signing in and out (FR-021)", () => {
 
   it("signs out this device only", async () => {
     const laptop = new Browser();
-    await laptop.signIn("owner");
+    await signIn(laptop, "owner");
     expect((await laptop.call(logout, "POST")).status).toBe(204);
     expect(laptop.cookieNames).toEqual([]);
     expect((await laptop.call(me, "GET")).status).toBe(401);
@@ -158,14 +119,14 @@ describe("API-039: changing your own password", () => {
 
   it("keeps this device signed in and signs out the others", async () => {
     const laptop = new Browser();
-    await laptop.signIn("owner");
+    await signIn(laptop, "owner");
     expect((await owner.call(changePassword, "POST", change(PASSWORD, "karuveppilai-rasam"))).status).toBe(
       200,
     );
     expect((await owner.call(me, "GET")).status).toBe(200);
     expect((await laptop.call(me, "GET")).status).toBe(401);
-    expect((await new Browser().signIn("owner")).status).toBe(401);
-    expect((await new Browser().signIn("owner", "karuveppilai-rasam")).status).toBe(200);
+    expect((await signIn(new Browser(), "owner")).status).toBe(401);
+    expect((await signIn(new Browser(), "owner", "karuveppilai-rasam")).status).toBe(200);
   });
 
   it.each([
@@ -191,7 +152,7 @@ describe("API-040 and API-041: the list and new admins (FR-022)", () => {
   it("AC-2: a new admin must choose a password before anything else", async () => {
     expect((await owner.call(addAdmin, "POST", newAdmin)).status).toBe(201);
     const brother = new Browser();
-    const { body } = await brother.signIn("brother", newAdmin.temporaryPassword);
+    const { body } = await signIn(brother, "brother", newAdmin.temporaryPassword);
     expect(body).toMatchObject({ admin: { mustChangePassword: true } });
     expect(codeOf((await brother.call(listAdmins, "GET")).body)).toBe("PASSWORD_CHANGE_REQUIRED");
 
@@ -237,11 +198,11 @@ describe("API-042: disabling and enabling (FR-022)", () => {
 
   it("signs the admin out everywhere, and lets them back in when enabled", async () => {
     const family = new Browser();
-    await family.signIn("family");
+    await signIn(family, "family");
     expect((await setActive(owner, familyId, false)).body).toMatchObject({ active: false });
     expect((await family.call(me, "GET")).status).toBe(401);
     expect((await setActive(owner, familyId, true)).status).toBe(200);
-    expect((await new Browser().signIn("family")).status).toBe(200);
+    expect((await signIn(new Browser(), "family")).status).toBe(200);
     expect(await AuditLogModel.countDocuments({ action: "ADMIN_ACCOUNT_CHANGE" })).toBe(2);
   });
 
@@ -253,7 +214,7 @@ describe("API-042: disabling and enabling (FR-022)", () => {
 
   it("leaves one active admin when two disable each other at the same moment", async () => {
     const family = new Browser();
-    await family.signIn("family");
+    await signIn(family, "family");
     const results = await Promise.all([setActive(owner, familyId, false), setActive(family, ownerId, false)]);
     expect(results.filter(({ status }) => status === 200)).toHaveLength(1);
     expect(await AdminUserModel.countDocuments({ active: true })).toBe(1);
@@ -275,16 +236,16 @@ describe("API-042: disabling and enabling (FR-022)", () => {
 describe("API-043: resetting a password (FR-022)", () => {
   it("gives a temporary password once, signs them out and lifts a lock", async () => {
     const family = new Browser();
-    await family.signIn("family");
+    await signIn(family, "family");
     for (let count = 0; count < 5; count += 1) {
-      await new Browser().signIn("family", "wrong");
+      await signIn(new Browser(), "family", "wrong");
     }
     const { status, body } = await owner.call(resetPassword, "POST", undefined, { id: familyId });
     expect(status).toBe(200);
     const { temporaryPassword } = body as { temporaryPassword: string };
 
     expect((await family.call(me, "GET")).status).toBe(401);
-    const again = await new Browser().signIn("family", temporaryPassword);
+    const again = await signIn(new Browser(), "family", temporaryPassword);
     expect(again.body).toMatchObject({ admin: { mustChangePassword: true } });
     const logs = JSON.stringify(await AuditLogModel.find().lean());
     expect(logs).toContain("PASSWORD_RESET");
@@ -297,7 +258,7 @@ describe("API-043: resetting a password (FR-022)", () => {
 
   it("works from the setup command by login ID", async () => {
     const temporaryPassword = await resetAdminPassword({ loginId: "Owner" }, { adminId: null });
-    expect((await new Browser().signIn("owner", temporaryPassword)).status).toBe(200);
+    expect((await signIn(new Browser(), "owner", temporaryPassword)).status).toBe(200);
     await expect(resetAdminPassword({ loginId: "nobody" }, { adminId: null })).rejects.toMatchObject({
       code: "NOT_FOUND",
     });

@@ -14,8 +14,9 @@ import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
 import { PasswordInput } from "@/ui/components/password-input";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
+import { openFresh } from "@/ui/lib/open-fresh";
 
-import { handleAdminSignInError, openFresh } from "./admin-session";
+import { handleAdminSignInError } from "./admin-session";
 
 const FIELDS = [
   { name: "currentPassword", autoComplete: "current-password" },

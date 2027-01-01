@@ -11,11 +11,12 @@ import { Alert } from "@/ui/components/alert";
 import { Button } from "@/ui/components/button";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
-import { Spinner } from "@/ui/components/loading";
+import { CheckingSignIn } from "@/ui/components/loading";
 import { PasswordInput } from "@/ui/components/password-input";
 import { ApiError, callApi, messageOf, refreshSignIn } from "@/ui/lib/api";
+import { openFresh } from "@/ui/lib/open-fresh";
 
-import { ADMIN_PASSWORD, openFresh } from "./admin-session";
+import { ADMIN_PASSWORD } from "./admin-session";
 
 /** The shared messages are written for customers; these are for the shop (A01). */
 function loginMessage(error: unknown): string {
@@ -78,12 +79,7 @@ export function LoginForm() {
   }
 
   if (resuming) {
-    return (
-      <div role="status" className="flex items-center gap-3 py-6 text-ink-600">
-        <Spinner />
-        Checking your sign-in…
-      </div>
-    );
+    return <CheckingSignIn />;
   }
 
   return (

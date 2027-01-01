@@ -93,7 +93,7 @@ Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rul
 
 ## Demo data
 
-The demo shop is written in `scripts/demo` and every record carries `isDemo: true`. Loading and removing are all-or-nothing. Removal also takes out what belongs to demo records, such as test orders, and stops without changing anything while your own records still depend on them (for example, a real product in a demo category).
+The demo shop is written in `scripts/demo` and every record carries `isDemo: true`. It includes two customers, 90000 00001 and 90000 00002; `demo:seed` makes a new password for them each time and shows it once. Loading and removing are all-or-nothing. Removal also takes out what belongs to demo records, such as test orders, and stops without changing anything while your own records still depend on them (for example, a real product in a demo category).
 
 ## Design system
 

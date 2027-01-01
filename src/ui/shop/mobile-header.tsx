@@ -1,8 +1,10 @@
-import { ArrowLeft, CircleUserRound, MapPin } from "lucide-react";
+import { ArrowLeft, MapPin } from "lucide-react";
 import Link from "next/link";
 
 import { Chip } from "@/ui/components/chip";
 import { Wordmark } from "@/ui/components/wordmark";
+
+import { AccountMenu } from "./account-menu";
 
 import type { ReactNode } from "react";
 
@@ -19,9 +21,7 @@ export function MobileHomeHeader() {
         <MapPin className="size-3.5" aria-hidden />
         Arni
       </Chip>
-      <Link href="/account" aria-label="Account" className={`ml-auto ${ICON_BUTTON}`}>
-        <CircleUserRound className="size-6" strokeWidth={1.75} aria-hidden />
-      </Link>
+      <AccountMenu variant="phone" />
     </header>
   );
 }

@@ -1,5 +1,6 @@
-import { CircleUserRound, Phone } from "lucide-react";
+import { Phone } from "lucide-react";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { telHref, whatsappHref } from "@/shared/contact";
 import type { ShopInfo, ShopState } from "@/shared/shop";
@@ -7,6 +8,7 @@ import { Dot } from "@/ui/components/chip";
 import { SearchBar } from "@/ui/components/search-bar";
 import { Wordmark } from "@/ui/components/wordmark";
 
+import { AccountMenu } from "./account-menu";
 import { ContactLink } from "./contact-link";
 import { HeaderCartLink } from "./header-cart-link";
 
@@ -52,13 +54,9 @@ export function DesktopHeader({ shop }: { shop: ShopInfo }) {
             <Wordmark className="text-[2rem]" />
           </Link>
           <SearchBar className="mr-auto max-w-140 flex-1 bg-cream-050 shadow-none inset-ring inset-ring-line-200" />
-          <Link href="/account" className="flex min-h-11 items-center gap-2">
-            <CircleUserRound className="size-6" strokeWidth={1.75} aria-hidden />
-            <span className="flex flex-col">
-              <span className="text-tiny font-normal text-ink-600">Log in</span>
-              <b className="text-body leading-4 font-bold">Account</b>
-            </span>
-          </Link>
+          <Suspense>
+            <AccountMenu variant="desktop" />
+          </Suspense>
           <HeaderCartLink />
         </div>
       </header>

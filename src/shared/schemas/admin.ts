@@ -32,8 +32,6 @@ export type Admin = z.infer<typeof adminSchema>;
 
 export const adminResponseSchema = z.strictObject({ admin: adminSchema });
 
-export const refreshResponseSchema = z.strictObject({ expiresAt: z.iso.datetime() });
-
 export const changeAdminPasswordSchema = z
   .strictObject({
     currentPassword: z.string().min(1, "Enter your current password").max(200),

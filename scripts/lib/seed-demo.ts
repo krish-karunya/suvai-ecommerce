@@ -1,10 +1,12 @@
 import { Types, type ClientSession, type Model } from "mongoose";
 
 import { missingIngredients } from "@/domain/availability";
+import { hashPassword } from "@/server/auth/passwords";
 import { connectToDatabase, inTransaction } from "@/server/db/connect";
 import {
   ALL_MODELS,
   CategoryModel,
+  CustomerModel,
   DeliveryAreaModel,
   DishModel,
   IngredientModel,
@@ -14,13 +16,14 @@ import {
   VariantModel,
 } from "@/server/db/models";
 import { countDemoData } from "@/server/services/demo-data";
+import { createTemporaryPassword } from "@/shared/temporary-password";
 import { slugify } from "@/shared/text";
 
 import { initSettings } from "./init-settings";
 import { PRODUCT_CATEGORIES, PRODUCTS, type DemoVariant } from "../demo/catalogue";
 import { DISH_CATEGORIES, DISHES, type DemoDish } from "../demo/dishes";
 import { INGREDIENTS } from "../demo/ingredients";
-import { DELIVERY_AREAS } from "../demo/shop";
+import { DELIVERY_AREAS, DEMO_CUSTOMERS } from "../demo/shop";
 
 /**
  * Stands in for the admin who wrote and approved the demo recipes. No admin account has
@@ -33,6 +36,8 @@ const PAISE = 100;
 export interface SeedResult {
   created: Record<string, number>;
   settingsCreated: boolean;
+  /** Opens the demo customers' accounts; only its hash is saved. */
+  customerPassword: string;
 }
 
 /** IDs by name; asking for an unknown name is a mistake in the demo files. */
@@ -66,19 +71,22 @@ export async function seedDemoData(): Promise<SeedResult> {
   // In development the first connection builds the indexes; that can't run during a transaction.
   await Promise.all(ALL_MODELS.map((model) => model.init()));
 
+  const customerPassword = createTemporaryPassword();
+  const passwordHash = await hashPassword(customerPassword);
+
   return inTransaction(async (session) => {
     const existing = Object.values(await countDemoData(session)).reduce((sum, count) => sum + count, 0);
     if (existing > 0) {
       throw new Error("Demo data is already loaded. Remove it first with: npm run demo:remove");
     }
 
-    const records = buildRecords();
+    const records = buildRecords(passwordHash);
     const created: Record<string, number> = {};
     for (const [model, documents] of records) {
       await insertAll(model, documents, session);
       created[model.collection.name] = documents.length;
     }
-    return { created, settingsCreated: await initSettings(session) };
+    return { created, settingsCreated: await initSettings(session), customerPassword };
   });
 }
 
@@ -90,7 +98,7 @@ async function insertAll(model: Model<never>, documents: object[], session: Clie
 }
 
 /** Everything to save, parents before children. */
-function buildRecords(): [Model<never>, object[]][] {
+function buildRecords(passwordHash: string): [Model<never>, object[]][] {
   const productCategoryIds = new IdsByName("product category", PRODUCT_CATEGORIES);
   const dishCategoryIds = new IdsByName("dish category", DISH_CATEGORIES);
   const productIds = new IdsByName(
@@ -100,6 +108,11 @@ function buildRecords(): [Model<never>, object[]][] {
   const ingredientIds = new IdsByName(
     "ingredient",
     INGREDIENTS.map(({ name }) => name),
+  );
+
+  const areaIds = new IdsByName(
+    "delivery area",
+    DELIVERY_AREAS.map(({ name }) => name),
   );
 
   const variants = PRODUCTS.flatMap(({ name, variants: sizes }) =>
@@ -223,7 +236,24 @@ function buildRecords(): [Model<never>, object[]][] {
         publishedAt: now,
       })),
     ],
-    [DeliveryAreaModel, DELIVERY_AREAS.map(({ name, rupees }) => ({ name, chargePaise: rupees * PAISE }))],
+    [
+      DeliveryAreaModel,
+      DELIVERY_AREAS.map(({ name, rupees }) => ({
+        _id: areaIds.of(name),
+        name,
+        chargePaise: rupees * PAISE,
+      })),
+    ],
+    [
+      CustomerModel,
+      DEMO_CUSTOMERS.map(({ name, mobile, address: { area, line, landmark } }) => ({
+        name,
+        mobile,
+        passwordHash,
+        consent: { policyVersion: 1, acceptedAt: now },
+        addresses: [{ label: "HOME", deliveryAreaId: areaIds.of(area), line, landmark, isDefault: true }],
+      })),
+    ],
   ];
   return records as [Model<never>, object[]][];
 }

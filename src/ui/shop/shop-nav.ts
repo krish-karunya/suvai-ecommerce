@@ -17,6 +17,20 @@ interface ShopNavItem {
 
 export const CART_HREF = "/cart";
 
+/** Where a temporary password is replaced (FR-050). The page comes with the account (TASK-010). */
+export const CHANGE_PASSWORD_HREF = "/account/password";
+
+/** Log-in page that comes back to `page` afterwards (FR-048). */
+export function loginHref(page: string): string {
+  return signInHref("/login", page);
+}
+
+/** Keeps the page to come back to when moving between log-in and sign-up. */
+export function signInHref(page: "/login" | "/signup", returnTo: string): string {
+  const isDefault = returnTo === "/" || /^\/(login|signup)(\?|$)/.test(returnTo);
+  return isDefault ? page : `${page}?returnTo=${encodeURIComponent(returnTo)}`;
+}
+
 /** Phone bottom navigation, in order (design system: MobileNav). */
 export const BOTTOM_NAV: readonly ShopNavItem[] = [
   { label: "Home", href: "/", icon: House, sections: ["/"] },

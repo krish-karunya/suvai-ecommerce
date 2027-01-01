@@ -3,17 +3,10 @@
 import { z } from "zod";
 
 import { ApiError, callApi } from "@/ui/lib/api";
+import { openFresh } from "@/ui/lib/open-fresh";
 
 export const ADMIN_LOGIN = "/admin/login";
 export const ADMIN_PASSWORD = "/admin/password";
-
-/**
- * Opens a page with a full load. After signing in or out, nothing that the browser
- * remembered from before may be shown.
- */
-export function openFresh(path: string): void {
-  window.location.assign(path);
-}
 
 /**
  * Sends the admin to log in, or to choose a password, when that is why a call failed.

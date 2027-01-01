@@ -87,3 +87,20 @@ export async function assertAccountUsable(
     throw new AppError("PASSWORD_CHANGE_REQUIRED");
   }
 }
+
+/**
+ * For pages that work signed in and signed out: the customer, or null. An expired token
+ * still gives 401, so that the browser renews it instead of showing "Log in" (API-016).
+ */
+export async function optionalCustomer(request: Request): Promise<Identity | null> {
+  const token = readCookie(request, ACCESS_COOKIE.CUSTOMER);
+  const check = await checkAccessToken(token ?? "", "CUSTOMER");
+  if (check.status === "INVALID") {
+    return null;
+  }
+  if (check.status === "EXPIRED") {
+    throw new AppError("UNAUTHENTICATED");
+  }
+  await assertAccountUsable(check.identity, { allowPasswordChange: true, checkSession: true });
+  return check.identity;
+}
