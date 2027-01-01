@@ -76,6 +76,16 @@ Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rul
 - The 18 collections are in `src/server/db/models`. Use `inTransaction()` when several writes belong together.
 - Log IDs, codes and counts only. Errors go in as `{ err }`, which removes the values they quote.
 
+## Sign-in
+
+`src/server/auth` holds one system for customers and admins, with separate accounts and cookies (architecture §6).
+
+- A signed access token works for 15 minutes. A refresh token, of which only the hash is saved, gets a new pair and is then retired. A retired token that comes back ends every session of the account.
+- Endpoints call `requireCustomer(request)` or `requireAdmin(request)`. `proxy.ts` only sends signed-out visitors of `/checkout`, `/account` and `/admin` to the log-in page.
+- Check passwords with `verifyPassword()`, which also counts the wrong ones and locks the account.
+- To change the signing key, put a new one first in `JWT_SIGNING_KEYS` and keep the old one behind it for 15 minutes.
+- The cookies need HTTPS or `http://localhost`. Safari doesn't accept them on `localhost`, so use Chrome, Edge or Firefox for development.
+
 ## Demo data
 
 The demo shop is written in `scripts/demo` and every record carries `isDemo: true`. Loading and removing are all-or-nothing. Removal also takes out what belongs to demo records, such as test orders, and stops without changing anything while your own records still depend on them (for example, a real product in a demo category).

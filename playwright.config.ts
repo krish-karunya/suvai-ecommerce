@@ -1,5 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
+import { E2E_SIGNING_KEYS } from "./tests/e2e/signing-keys";
+
 const PORT = Number(process.env.E2E_PORT ?? 3100);
 const baseURL = process.env.E2E_BASE_URL ?? `http://localhost:${PORT}`;
 const isCI = Boolean(process.env.CI);
@@ -38,6 +40,8 @@ export default defineConfig({
             MONGODB_URI: process.env.MONGODB_URI ?? "mongodb://127.0.0.1:27017/suvai_e2e",
             SITE_URL: baseURL,
             RATE_LIMIT_SALT: process.env.RATE_LIMIT_SALT ?? "e2e-only-salt-e2e-only-salt-e2e-only",
+            // Always the test keys: the tests sign their own tokens with them.
+            JWT_SIGNING_KEYS: JSON.stringify(E2E_SIGNING_KEYS),
           },
         },
       }),

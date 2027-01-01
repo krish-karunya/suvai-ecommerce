@@ -6,6 +6,7 @@ const valid = {
   MONGODB_URI: "mongodb+srv://user:secret@cluster.mongodb.net/suvai_dev?retryWrites=true",
   SITE_URL: "http://localhost:3000/",
   RATE_LIMIT_SALT: "x".repeat(32),
+  JWT_SIGNING_KEYS: JSON.stringify([{ kid: "new", secret: "n".repeat(43) }]),
 };
 
 describe("parseEnv (architecture §14.2)", () => {
@@ -28,6 +29,20 @@ describe("parseEnv (architecture §14.2)", () => {
     "mongodb+srv://user:secret@cluster.mongodb.net",
   ])("refuses an address without a database name", (uri) => {
     expect(() => parseEnv({ ...valid, MONGODB_URI: uri })).toThrow(/needs the database name/);
+  });
+
+  it.each([
+    ["text that isn't JSON", "secret-key", /must look like/],
+    ["no keys", "[]", /must look like/],
+    ["a short key", JSON.stringify([{ kid: "a", secret: "secret" }]), /at least 43 random characters/],
+    [
+      "one name for two keys",
+      JSON.stringify(["a", "a"].map((kid) => ({ kid, secret: "k".repeat(43) }))),
+      /uses a kid twice/,
+    ],
+  ])("refuses signing keys with %s", (_case, keys, message) => {
+    expect(() => parseEnv({ ...valid, JWT_SIGNING_KEYS: keys })).toThrow(message);
+    expect(() => parseEnv({ ...valid, JWT_SIGNING_KEYS: keys })).not.toThrow(/secret-key|"secret"$/);
   });
 
   it("never shows a value, because it may hold a password", () => {

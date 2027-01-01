@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
+import { signInAs } from "./sign-in";
+
 const LAPTOP = { width: 1440, height: 900 };
 
 /** No page may scroll sideways (NFR-001). */
@@ -100,6 +102,8 @@ test.describe("shop frame on a laptop (C01)", () => {
 });
 
 test.describe("admin frame on a phone (A03)", () => {
+  test.beforeEach(({ context, baseURL }) => signInAs("ADMIN", context, baseURL));
+
   test("shows the top bar and the bottom bar, with the other sections under More", async ({ page }) => {
     await page.goto("/admin");
 
@@ -131,6 +135,7 @@ test.describe("admin frame on a phone (A03)", () => {
 
 test.describe("admin frame on a laptop (A02)", () => {
   test.use({ viewport: LAPTOP });
+  test.beforeEach(({ context, baseURL }) => signInAs("ADMIN", context, baseURL));
 
   test("shows the sidebar with the nine sections and today's date", async ({ page }) => {
     await page.goto("/admin");

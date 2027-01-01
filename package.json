@@ -30,8 +30,10 @@
     "demo:remove": "tsx --env-file-if-exists=.env.local scripts/remove-demo.mts"
   },
   "dependencies": {
+    "@node-rs/argon2": "2.2.2",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
+    "jose": "6.3.1",
     "lucide-react": "1.98.0",
     "mongoose": "9.14.2",
     "next": "16.5.3",

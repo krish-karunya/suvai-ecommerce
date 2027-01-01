@@ -12,6 +12,7 @@ export default defineConfig({
       MONGODB_URI: "mongodb://127.0.0.1:27017/suvai_test",
       SITE_URL: "http://localhost:3000",
       RATE_LIMIT_SALT: "test-only-salt-test-only-salt-test",
+      JWT_SIGNING_KEYS: JSON.stringify([{ kid: "test", secret: "test-only-".repeat(5) }]),
     },
     projects: [
       {

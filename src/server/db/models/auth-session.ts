@@ -5,7 +5,8 @@ import { SHA256_HEX_PATTERN } from "@/shared/patterns";
 
 import { defineModel, RECORD_OPTIONS, text } from "../schema";
 
-const MAX_RETIRED_HASHES = 50;
+/** Older retired tokens are simply unknown. */
+export const MAX_RETIRED_HASHES = 50;
 
 /** Database §5.4 (BR-040, ADR-017): one document per signed-in device. Only token hashes are kept. */
 const schema = new Schema(
