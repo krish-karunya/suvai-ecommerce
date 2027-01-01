@@ -46,6 +46,7 @@ test.describe("A16 Settings (FR-023 to FR-026)", () => {
     await page.getByLabel("WhatsApp number").fill("98765 43210");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(flash(page)).toContainText("Saved · change logged by Owner at");
+    await page.reload();
     await expect(page.getByLabel("WhatsApp number")).toHaveValue("+91 98765 43210");
 
     await page.goto("/info/about");
