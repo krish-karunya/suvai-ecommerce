@@ -22,7 +22,8 @@ test.describe("account (C18, FR-048, FR-049)", () => {
     await page.getByRole("button", { name: "Add address" }).click();
     const dialog = page.getByRole("dialog", { name: "Add address" });
     await dialog.getByRole("button", { name: "Save address" }).click();
-    await expect(dialog.getByText("Choose your area")).toBeVisible();
+    // The message under the field, not the placeholder that says the same.
+    await expect(dialog.locator("#address-area-message")).toHaveText("Choose your area");
     await expect(dialog.getByText("Please add a landmark")).toBeVisible();
 
     await dialog.getByRole("combobox", { name: "Delivery area" }).click();
