@@ -5,6 +5,7 @@ import { Button } from "@/ui/components/button";
 import { CountBadge } from "@/ui/components/count-badge";
 import { Field } from "@/ui/components/field";
 import { Input } from "@/ui/components/input";
+import { PlaceholderImage } from "@/ui/components/placeholder-image";
 import { CartBar } from "@/ui/shop/cart-bar";
 import { ShopStatusBanner } from "@/ui/shop/shop-status-banner";
 import { itemCountLabel } from "@/ui/shop/use-cart-summary";
@@ -69,5 +70,14 @@ describe("Button", () => {
     );
     expect(html).toMatch(/^<a /);
     expect(html).toContain("bg-brand-700");
+  });
+});
+
+describe("PlaceholderImage (DEC-34)", () => {
+  it("shows the item's name on a colour that stays the same", () => {
+    const html = renderToStaticMarkup(<PlaceholderImage name="Toor Dal" />);
+    expect(html).toContain("Toor Dal");
+    expect(html).toMatch(/bg-pastel-/);
+    expect(renderToStaticMarkup(<PlaceholderImage name="Toor Dal" />)).toBe(html);
   });
 });

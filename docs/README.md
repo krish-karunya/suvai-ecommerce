@@ -4,7 +4,7 @@ The approved documents are kept in the SUVAI Claude Project ("my e-commerce proj
 
 | Document                                       | Content                                                                             |
 | ---------------------------------------------- | ----------------------------------------------------------------------------------- |
-| `03-prd.md` (+ part 2, part 3)                 | V1 requirements, PRD v1.3.1: FR, BR, NFR and acceptance criteria                    |
+| `03-prd.md` (+ part 2, part 3)                 | V1 requirements, PRD v1.3.2: FR, BR, NFR and acceptance criteria                    |
 | `04-architecture.md`                           | Architecture v1.2: stack, folder structure, auth, ADRs, engineering standards (§14) |
 | `05-database.md`                               | Database design v1.0: collections, fields, indexes                                  |
 | `06-api.md` (+ part 2)                         | API contract v1.0: endpoints API-001 to API-103                                     |

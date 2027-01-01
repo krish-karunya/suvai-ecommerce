@@ -2,7 +2,7 @@
 
 SUVAI is the online shop for a family grocery shop in Arni, Tamil Nadu. Customers pick vegetarian Indian dishes and the number of people, get one combined grocery list mapped to the shop's real products, and order with pay on delivery. The owner runs orders, stock, products and recipes from the admin panel at `/admin`.
 
-This is V1. The requirements live in the project documents (PRD v1.3.1, architecture v1.2, database v1.0, API v1.0, Stage 7 screens); see [`docs/README.md`](docs/README.md).
+This is V1. The requirements live in the project documents (PRD v1.3.2, architecture v1.2, database v1.0, API v1.0, Stage 7 screens); see [`docs/README.md`](docs/README.md).
 
 ## Stack
 
@@ -22,6 +22,7 @@ Next.js (App Router) · TypeScript (strict) · Tailwind CSS + shadcn/ui · Zod �
 ```bash
 npm install
 npm run db:indexes   # creates the collections and indexes
+npm run demo:seed    # loads the demo shop: products, dishes, areas and settings
 npm run dev          # http://localhost:3000
 ```
 
@@ -42,6 +43,9 @@ If a setting is missing or wrong, the server says which one and answers no reque
 | `npm run db:indexes`              | Create the collections and bring their indexes up to date                 |
 | `npm run db:backup`               | Save the database to `backups/` (personal data: keep it private)          |
 | `npm run db:restore`              | `-- <file> --target <database>`: replace a database with a backup         |
+| `npm run db:init-settings`        | Create the shop settings with starting values (`demo:seed` does this too) |
+| `npm run demo:seed`               | Load the demo shop: about 100 pack sizes and 15 dishes with recipes       |
+| `npm run demo:remove`             | Show the demo data; add `-- --confirm <database>` to remove all of it     |
 | `npm run check`                   | Everything CI runs except end-to-end tests                                |
 
 The API tests start a temporary MongoDB. The first run downloads it (about 100 MB); no Atlas data is touched. Backups need the free [MongoDB Database Tools](https://www.mongodb.com/try/download/database-tools).
@@ -71,6 +75,10 @@ Folders are added as their tasks need them (see `docs/08-dev-plan.md`). Lint rul
 - Expected failures are thrown as `AppError` with a code from `src/shared/errors.ts`. Anything else is logged and shown as a general message.
 - The 18 collections are in `src/server/db/models`. Use `inTransaction()` when several writes belong together.
 - Log IDs, codes and counts only. Errors go in as `{ err }`, which removes the values they quote.
+
+## Demo data
+
+The demo shop is written in `scripts/demo` and every record carries `isDemo: true`. Loading and removing are all-or-nothing. Removal also takes out what belongs to demo records, such as test orders, and stops without changing anything while your own records still depend on them (for example, a real product in a demo category).
 
 ## Design system
 

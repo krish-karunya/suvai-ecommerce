@@ -24,7 +24,10 @@
     "db:backup": "tsx --env-file-if-exists=.env.local scripts/db-backup.mts",
     "db:restore": "tsx --env-file-if-exists=.env.local scripts/db-restore.mts",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test:coverage && npm run build",
-    "prepare": "husky"
+    "prepare": "husky",
+    "db:init-settings": "tsx --env-file-if-exists=.env.local scripts/init-settings.mts",
+    "demo:seed": "tsx --env-file-if-exists=.env.local scripts/seed-demo.mts",
+    "demo:remove": "tsx --env-file-if-exists=.env.local scripts/remove-demo.mts"
   },
   "dependencies": {
     "class-variance-authority": "0.7.1",
