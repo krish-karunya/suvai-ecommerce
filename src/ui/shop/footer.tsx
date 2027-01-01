@@ -19,7 +19,8 @@ const FOOTER_CATEGORIES = 3;
 interface FooterProps {
   /** Null while it loads. */
   shop: ShopInfo | null;
-  categories: readonly CategoryLink[];
+  /** Null while they load. */
+  categories: readonly CategoryLink[] | null;
 }
 
 interface Contact {
@@ -103,11 +104,17 @@ export function Footer({ shop, categories }: FooterProps) {
           <nav aria-label="Shop">
             <FooterHeading>Shop</FooterHeading>
             <FooterLink href="/dishes">Dishes</FooterLink>
-            {categories.slice(0, FOOTER_CATEGORIES).map(({ name, slug }) => (
-              <FooterLink key={slug} href={categoryHref(slug)}>
-                {name}
-              </FooterLink>
-            ))}
+            {categories === null
+              ? Array.from({ length: FOOTER_CATEGORIES }, (_, index) => (
+                  <p key={index} className="leading-7">
+                    <Waiting className="w-24" />
+                  </p>
+                ))
+              : categories.slice(0, FOOTER_CATEGORIES).map(({ name, slug }) => (
+                  <FooterLink key={slug} href={categoryHref(slug)}>
+                    {name}
+                  </FooterLink>
+                ))}
           </nav>
           <nav aria-label="Help">
             <FooterHeading>Help</FooterHeading>

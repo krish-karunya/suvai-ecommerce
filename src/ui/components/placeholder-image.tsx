@@ -9,7 +9,7 @@ const TONES = [
 ];
 
 /** The same name always gets the same colour. */
-function toneFor(name: string): string | undefined {
+export function toneFor(name: string): string | undefined {
   const sum = Array.from(name).reduce((total, letter) => total + (letter.codePointAt(0) ?? 0), 0);
   return TONES[sum % TONES.length];
 }

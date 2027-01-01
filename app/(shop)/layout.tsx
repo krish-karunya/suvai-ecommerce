@@ -1,6 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 
-import { getShopInfo, getTopCategories } from "@/server/shop/shop-info";
+import { getNavCategories, getShopInfo } from "@/server/shop/shop-info";
 import { FallbackOnError } from "@/ui/components/fallback-on-error";
 import { SkipLink } from "@/ui/components/skip-link";
 import { CategoryBar } from "@/ui/shop/category-bar";
@@ -14,9 +14,7 @@ import { FooterSlot, ShellSlot } from "@/ui/shop/shell-slot";
  * shop's details are read per visit (FR-023 AC-1), inside <Suspense>, so the rest of each
  * page stays pre-built (ADR-008).
  */
-export default async function ShopLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const categories = await getTopCategories();
-
+export default function ShopLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
     <div className="flex min-h-dvh flex-col lg:text-body-lg">
       <SkipLink />
@@ -28,13 +26,17 @@ export default async function ShopLayout({ children }: Readonly<{ children: Reac
         </FallbackOnError>
       </ShellSlot>
       <ShellSlot part="categoryBar">
-        <CategoryBar categories={categories} />
+        <FallbackOnError fallback={<CategoryBar categories={[]} />}>
+          <Suspense fallback={<CategoryBar categories={null} />}>
+            <ShopCategoryBar />
+          </Suspense>
+        </FallbackOnError>
       </ShellSlot>
       {children}
       <FooterSlot>
         <FallbackOnError fallback={null}>
-          <Suspense fallback={<Footer shop={null} categories={categories} />}>
-            <ShopFooter categories={categories} />
+          <Suspense fallback={<Footer shop={null} categories={null} />}>
+            <ShopFooter />
           </Suspense>
         </FallbackOnError>
       </FooterSlot>
@@ -49,6 +51,11 @@ async function ShopHeader() {
   return <DesktopHeader shop={await getShopInfo()} />;
 }
 
-async function ShopFooter({ categories }: { categories: Awaited<ReturnType<typeof getTopCategories>> }) {
-  return <Footer shop={await getShopInfo()} categories={categories} />;
+async function ShopCategoryBar() {
+  return <CategoryBar categories={await getNavCategories()} />;
+}
+
+async function ShopFooter() {
+  const [shop, categories] = await Promise.all([getShopInfo(), getNavCategories()]);
+  return <Footer shop={shop} categories={categories} />;
 }

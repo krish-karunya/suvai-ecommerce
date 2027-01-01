@@ -1,6 +1,5 @@
 "use client";
 
-import { X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { formatClock } from "@/shared/dates";
@@ -15,6 +14,7 @@ import {
   DialogFooter,
   DialogTitle,
 } from "@/ui/components/dialog";
+import { Flash, useFlash } from "@/ui/components/flash";
 import { Refreshing } from "@/ui/components/refreshing";
 import { ApiError, callApi, messageOf } from "@/ui/lib/api";
 import { cn } from "@/ui/lib/cn";
@@ -29,8 +29,6 @@ import { ProfileTab } from "./profile-tab";
 import { RulesTab } from "./rules-tab";
 import { SettingsContext, type SaveOutcome, type SettingsActions } from "./settings-context";
 import { SETTINGS_TABS, SETTINGS_TAB_NAMES, type SettingsTab } from "./tabs";
-
-const FLASH_MS = 8_000;
 
 interface SettingsScreenProps {
   settings: AdminSettings;
@@ -48,22 +46,10 @@ interface SettingsScreenProps {
 export function SettingsScreen({ settings, areas, adminName, initialTab, drafts }: SettingsScreenProps) {
   const { refreshing, refresh } = useRefresh();
   const [tab, setTab] = useState<SettingsTab>(initialTab);
-  const [flash, setFlash] = useState<string>();
+  const [flash, setFlash, clearFlash] = useFlash();
   const [conflict, setConflict] = useState(false);
   const [leavingTo, setLeavingTo] = useState<SettingsTab>();
   const dirty = useRef(false);
-
-  useEffect(() => {
-    if (flash === undefined) {
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setFlash(undefined);
-    }, FLASH_MS);
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [flash]);
 
   useEffect(() => {
     // Closing the tab or reloading with unsaved changes asks first.
@@ -83,7 +69,7 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
       setFlash(`${message} · change logged by ${adminName} at ${formatClock(new Date())}`);
       refresh();
     },
-    [adminName, refresh],
+    [adminName, refresh, setFlash],
   );
 
   const actions = useMemo<SettingsActions>(
@@ -247,24 +233,7 @@ export function SettingsScreen({ settings, areas, adminName, initialTab, drafts 
         </DialogContent>
       </Dialog>
 
-      {flash === undefined ? null : (
-        <div
-          role="status"
-          className="fixed bottom-24 left-1/2 z-40 flex max-w-[calc(100vw-2rem)] -translate-x-1/2 items-center gap-2 rounded-full bg-ink-900 py-1.5 pr-1.5 pl-5 text-caption font-bold text-white shadow-md lg:bottom-6"
-        >
-          <span>{flash}</span>
-          <button
-            type="button"
-            aria-label="Dismiss"
-            onClick={() => {
-              setFlash(undefined);
-            }}
-            className="flex size-9 shrink-0 items-center justify-center rounded-full hover:bg-white/15"
-          >
-            <X className="size-4" aria-hidden />
-          </button>
-        </div>
-      )}
+      <Flash message={flash} onDismiss={clearFlash} />
     </SettingsContext>
   );
 }

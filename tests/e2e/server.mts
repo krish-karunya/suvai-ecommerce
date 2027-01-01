@@ -40,7 +40,7 @@ async function prepareDatabase(): Promise<void> {
   // Loaded only now, because the settings are read when these files are first used.
   const { connectToDatabase, disconnectFromDatabase } = await import("@/server/db/connect");
   const { hashPassword } = await import("@/server/auth/passwords");
-  const { ALL_MODELS, AdminUserModel, AuthSessionModel, DeliveryAreaModel } =
+  const { ALL_MODELS, AdminUserModel, AuthSessionModel, CategoryModel, DeliveryAreaModel, ProductModel } =
     await import("@/server/db/models");
 
   await connectToDatabase();
@@ -66,6 +66,26 @@ async function prepareDatabase(): Promise<void> {
     { name: "Gandhi Nagar", chargePaise: 3000 },
     { name: "Kosapalayam", chargePaise: 4000 },
   ]);
+  // The shop's category bar (FR-027), and one product so a category is in use (FR-027 AC-1).
+  // Tests change dish categories only, so the bar stays the same for every test.
+  const productNames = [
+    "Vegetables",
+    "Dals & Pulses",
+    "Rice & Flour",
+    "Spices",
+    "Oils & Ghee",
+    "Dairy",
+    "Nuts & Sweeteners",
+  ];
+  const dishNames = ["South Indian", "Tamil Nadu", "Kerala"];
+  const [vegetables] = await CategoryModel.insertMany([
+    ...productNames.map((name, displayOrder) => ({ type: "PRODUCT" as const, name, displayOrder })),
+    ...dishNames.map((name, displayOrder) => ({ type: "DISH" as const, name, displayOrder })),
+  ]);
+  if (!vegetables) {
+    throw new Error("The categories were not created");
+  }
+  await ProductModel.create({ name: "Tomato", categoryId: vegetables._id });
   const inOneDay = new Date(Date.now() + 24 * 60 * 60 * 1000);
   await AuthSessionModel.create({
     _id: E2E_ADMIN.sessionId,

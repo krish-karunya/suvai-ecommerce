@@ -119,3 +119,42 @@ export function SignedInAdminSkeleton() {
     </div>
   );
 }
+
+const CATEGORY_ROWS = [1, 2, 3, 4, 5, 6];
+
+/** A09 Categories: the tabs, the list and, on laptops, the form beside it. */
+export function CategoriesSkeleton() {
+  return (
+    <LoadingArea className="flex flex-col gap-4">
+      <div className="flex items-center gap-3">
+        <Skeleton className="h-4 w-52" />
+        <ButtonSkeleton className="ml-auto h-11 w-40" />
+      </div>
+      <Skeleton className="h-11 w-full max-w-md rounded-full" />
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start lg:gap-5">
+        <div className="flex flex-col rounded-lg bg-surface p-2 shadow-sm">
+          {CATEGORY_ROWS.map((row) => (
+            <div
+              key={row}
+              className="flex items-center gap-3 border-t border-line-200 px-2 py-3 first:border-t-0"
+            >
+              <Skeleton className="size-5" />
+              <Skeleton className="size-11 rounded-md" />
+              <span className="flex flex-1 flex-col gap-2">
+                <Skeleton className="h-3.5 w-32" />
+                <Skeleton className="h-3 w-20" />
+              </span>
+              <Skeleton className="h-6.5 w-11 rounded-full" />
+            </div>
+          ))}
+        </div>
+        <div className="hidden flex-col gap-3.5 rounded-lg bg-surface p-5 shadow-sm lg:flex">
+          <Skeleton className="h-6 w-36" />
+          <FieldSkeleton />
+          <FieldSkeleton hint />
+          <ButtonSkeleton />
+        </div>
+      </div>
+    </LoadingArea>
+  );
+}

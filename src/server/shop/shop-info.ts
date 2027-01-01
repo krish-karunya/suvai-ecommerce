@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 import { cache } from "react";
 
+import { listActiveCategories } from "@/server/services/categories";
 import { readSettings, toShopInfo } from "@/server/services/shop-settings";
 import type { CategoryLink, ShopInfo } from "@/shared/shop";
 
@@ -14,16 +15,15 @@ export const getShopInfo = cache(async (): Promise<ShopInfo> => {
   return toShopInfo(await readSettings(), new Date());
 });
 
-/** Sample categories for the navigation until TASK-012 saves real ones (API-004). */
-const SAMPLE_CATEGORIES: CategoryLink[] = [
-  { name: "Vegetables", slug: "vegetables" },
-  { name: "Dals & Pulses", slug: "dals-pulses" },
-  { name: "Rice & Flour", slug: "rice-flour" },
-  { name: "Spices", slug: "spices" },
-  { name: "Oils & Ghee", slug: "oils-ghee" },
-  { name: "Dairy", slug: "dairy" },
-];
+/** The desktop category bar has room for this many (C01). */
+export const NAV_CATEGORY_LIMIT = 6;
 
-export function getTopCategories(): Promise<CategoryLink[]> {
-  return Promise.resolve(SAMPLE_CATEGORIES);
-}
+/**
+ * Active product categories in display order, for the category bar and footer (API-004,
+ * FR-027). Read per request like the shop's details, so a change shows on the next visit.
+ */
+export const getNavCategories = cache(async (): Promise<CategoryLink[]> => {
+  await connection();
+  const categories = await listActiveCategories("PRODUCT");
+  return categories.slice(0, NAV_CATEGORY_LIMIT).map(({ name, slug }) => ({ name, slug }));
+});
